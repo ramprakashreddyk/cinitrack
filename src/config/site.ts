@@ -1,3 +1,5 @@
+import { ROUTES } from "@/config/routes";
+
 /**
  * CineTrack Platform Site Configuration & Metadata
  */
@@ -15,55 +17,55 @@ export const siteConfig = {
   mainNav: [
     {
       title: "Discover",
-      href: "/movies",
+      href: ROUTES.PUBLIC.MOVIES,
     },
     {
       title: "Now Showing",
-      href: "/movies?status=now-showing",
+      href: ROUTES.PUBLIC.MOVIES_NOW_SHOWING,
     },
     {
       title: "Upcoming",
-      href: "/movies?status=upcoming",
+      href: ROUTES.PUBLIC.MOVIES_UPCOMING,
     },
     {
       title: "Talent Directory",
-      href: "/people",
+      href: ROUTES.PUBLIC.PEOPLE,
     },
   ],
   adminNav: [
     {
       title: "Dashboard",
-      href: "/admin",
+      href: ROUTES.ADMIN.DASHBOARD,
       icon: "LayoutDashboard",
     },
     {
       title: "Movies",
-      href: "/admin/movies",
+      href: ROUTES.ADMIN.MOVIES,
       icon: "Film",
     },
     {
       title: "People & Talent",
-      href: "/admin/people",
+      href: ROUTES.ADMIN.PEOPLE,
       icon: "Users",
     },
     {
       title: "Companies",
-      href: "/admin/companies",
+      href: ROUTES.ADMIN.COMPANIES,
       icon: "Building2",
     },
     {
       title: "Banners",
-      href: "/admin/banners",
+      href: ROUTES.ADMIN.BANNERS,
       icon: "Images",
     },
     {
       title: "Master Data",
-      href: "/admin/master-data",
+      href: ROUTES.ADMIN.MASTER_DATA,
       icon: "Database",
     },
     {
       title: "User Management",
-      href: "/admin/users",
+      href: ROUTES.ADMIN.USERS,
       icon: "ShieldAlert",
     },
   ],

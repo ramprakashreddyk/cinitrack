@@ -4,7 +4,6 @@ import { setSessionCookie } from "@/lib/auth/session";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 
-
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
@@ -39,6 +38,7 @@ export async function POST(request: Request) {
     if (error instanceof AuthServiceError) {
       return apiError(error.message, error.statusCode);
     }
+    console.error("[API_AUTH_REGISTER_ERROR]", error);
     return apiError("Failed to register account", 500);
   }
 }

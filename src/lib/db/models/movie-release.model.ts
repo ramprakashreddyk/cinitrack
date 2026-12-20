@@ -1,12 +1,14 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
-import type { ReleaseType, MovieReleaseStatus } from "@/types";
+import type { ReleaseType, MovieReleaseStatus, ReleaseDatePrecision } from "@/types";
 
 export interface IMovieReleaseDocument extends Document {
   movieId: Types.ObjectId;
   countryId: Types.ObjectId;
   releaseType: ReleaseType;
   releaseStatus: MovieReleaseStatus;
-  releaseDate: Date;
+  releaseDate?: Date | null;
+  releaseDatePrecision: ReleaseDatePrecision;
+  expectedReleaseWindow?: string | null;
   certification?: string | null;
   distributorId?: Types.ObjectId | null;
   streamingPlatform?: string | null;
@@ -58,7 +60,20 @@ const MovieReleaseSchema = new Schema<IMovieReleaseDocument>(
       enum: VALID_RELEASE_STATUSES,
       required: true,
     },
-    releaseDate: { type: Date, required: true },
+    // Optional — omitted when precision is TBD
+    releaseDate: { type: Date, default: null },
+    releaseDatePrecision: {
+      type: String,
+      enum: ["EXACT", "MONTH", "QUARTER", "YEAR", "TBD"],
+      default: "EXACT",
+      required: true,
+    },
+    expectedReleaseWindow: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: 100,
+    },
     certification: { type: String, default: null, trim: true, maxlength: 30 },
     distributorId: {
       type: Schema.Types.ObjectId,

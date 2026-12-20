@@ -8,7 +8,6 @@ import {
 import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 
-
 export async function POST(request: Request) {
   try {
     const currentToken = await getSessionCookieToken();

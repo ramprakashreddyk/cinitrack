@@ -21,6 +21,8 @@ export const ENDPOINTS = {
   // Movie Management & Discovery
   MOVIES: {
     BASE: "/api/movies",
+    CATALOG: "/api/movies/catalog",
+    COUNTS: "/api/movies/counts",
     BY_ID: (id: string) => `/api/movies/${id}`,
     BY_SLUG: (slug: string) => `/api/movies/slug/${slug}`,
     FEATURED: "/api/movies/featured",
@@ -31,6 +33,15 @@ export const ENDPOINTS = {
     SIMILAR: (id: string) => `/api/movies/${id}/similar`,
     REVIEWS: (id: string) => `/api/movies/${id}/reviews`,
     STATUS: (id: string) => `/api/movies/${id}/status`,
+    RELEASES: (id: string) => `/api/movies/${id}/releases`,
+    RELEASE_BY_ID: (id: string, releaseId: string) =>
+      `/api/movies/${id}/releases/${releaseId}`,
+    CREDITS: (id: string) => `/api/movies/${id}/credits`,
+    CREDIT_BY_ID: (id: string, creditId: string) =>
+      `/api/movies/${id}/credits/${creditId}`,
+    ANNOUNCEMENTS: (id: string) => `/api/movies/${id}/announcements`,
+    ANNOUNCEMENT_BY_ID: (id: string, announcementId: string) =>
+      `/api/movies/${id}/announcements/${announcementId}`,
   },
 
   // Cast, Crew & Talent Directory
@@ -38,7 +49,10 @@ export const ENDPOINTS = {
     BASE: "/api/people",
     BY_ID: (id: string) => `/api/people/${id}`,
     CREDITS: (id: string) => `/api/people/${id}/credits`,
+    DIRECTORY: "/api/people/directory",
+    ADMIN_FILMOGRAPHY: (id: string) => `/api/people/${id}/filmography`,
     SEARCH: "/api/people/search",
+    COUNTS: "/api/people/counts",
   },
 
   // Unified Companies (Production & Distribution)
@@ -46,6 +60,7 @@ export const ENDPOINTS = {
     BASE: "/api/companies",
     BY_ID: (id: string) => `/api/companies/${id}`,
     SEARCH: "/api/companies/search",
+    COUNTS: "/api/companies/counts",
   },
   // Backward compatibility alias
   PRODUCTION_HOUSES: {
@@ -62,18 +77,28 @@ export const ENDPOINTS = {
     REORDER: "/api/banners/reorder",
   },
 
+  // Festival & Special Event Release Buckets
+  RELEASE_BUCKETS: {
+    BASE: "/api/release-buckets",
+    BY_ID: (id: string) => `/api/release-buckets/${id}`,
+  },
+
   // Master Data & Global Taxonomy
   MASTER_DATA: {
-    GENRES: "/api/master-data/genres",
-    GENRE_BY_ID: (id: string) => `/api/master-data/genres/${id}`,
+    BASE: "/api/master-data",
+    BY_ID: (id: string) => `/api/master-data/${id}`,
+    GENRES: "/api/master-data?type=GENRE",
+    GENRE_BY_ID: (id: string) => `/api/master-data/${id}`,
     COUNTRIES: "/api/master-data/countries",
     COUNTRY_BY_ID: (id: string) => `/api/master-data/countries/${id}`,
-    LANGUAGES: "/api/master-data/languages",
-    LANGUAGE_BY_ID: (id: string) => `/api/master-data/languages/${id}`,
-    CERTIFICATIONS: "/api/master-data/certifications",
-    CERTIFICATION_BY_ID: (id: string) => `/api/master-data/certifications/${id}`,
-    PRODUCTION_TYPES: "/api/master-data/production-types",
-    PRODUCTION_TYPE_BY_ID: (id: string) => `/api/master-data/production-types/${id}`,
+    FILM_INDUSTRIES: "/api/master-data/film-industries",
+    FILM_INDUSTRY_BY_ID: (id: string) => `/api/master-data/film-industries/${id}`,
+    LANGUAGES: "/api/master-data?type=LANGUAGE",
+    LANGUAGE_BY_ID: (id: string) => `/api/master-data/${id}`,
+    CERTIFICATIONS: "/api/master-data?type=CERTIFICATION",
+    CERTIFICATION_BY_ID: (id: string) => `/api/master-data/${id}`,
+    PRODUCTION_TYPES: "/api/master-data?type=PRODUCTION_TYPE",
+    PRODUCTION_TYPE_BY_ID: (id: string) => `/api/master-data/${id}`,
     ALL: "/api/master-data/all",
   },
 
@@ -85,20 +110,35 @@ export const ENDPOINTS = {
   },
 
   // Community Ratings & Reviews
+  RATINGS: {
+    BASE: "/api/ratings",
+    BY_MOVIE: (movieId: string) =>
+      `/api/ratings?movieId=${encodeURIComponent(movieId)}`,
+  },
   REVIEWS: {
     BASE: "/api/reviews",
     BY_ID: (id: string) => `/api/reviews/${id}`,
+    REPORT: (id: string) => `/api/reviews/${id}/report`,
     USER_REVIEWS: (userId: string) => `/api/reviews/user/${userId}`,
   },
 
   // Admin & Super Admin Controls
   ADMIN: {
     METRICS: "/api/admin/metrics",
+    REVIEWS: "/api/admin/reviews",
+    REVIEW_MODERATE: (id: string) => `/api/admin/reviews/${id}`,
     USERS: "/api/admin/users",
     USER_BY_ID: (id: string) => `/api/admin/users/${id}`,
     USER_ROLE: (id: string) => `/api/admin/users/${id}/role`,
     USER_STATUS: (id: string) => `/api/admin/users/${id}/status`,
     AUDIT_LOGS: "/api/admin/audit-logs",
+  },
+
+  // Movie Announcements (global feed)
+  ANNOUNCEMENTS: {
+    BASE: "/api/announcements",
+    BY_ID: (id: string) => `/api/announcements/${id}`,
+    LATEST: "/api/announcements/latest",
   },
 } as const;
 

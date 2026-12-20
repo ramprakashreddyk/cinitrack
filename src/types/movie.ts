@@ -19,6 +19,13 @@ export type ProductionType =
   | "PHYSICAL_MEDIA"
   | "HYBRID";
 
+export type BoxOfficeVerdict =
+  | "BLOCKBUSTER"
+  | "SUPER_HIT"
+  | "HIT"
+  | "AVERAGE"
+  | "FLOP";
+
 export interface MovieRatingMetrics {
   ratingSum: number;
   ratingCount: number;
@@ -49,14 +56,25 @@ export interface Movie {
   teaserUrl?: string | null;
 
   // Global Fallback & Primary Release Info
-  primaryReleaseDate: Date; // Primary release date used for default catalog sorting
+  /**
+   * Primary release date used for catalog sorting. Optional for movies that
+   * have not yet confirmed any release date (precision TBD).
+   */
+  primaryReleaseDate?: Date | null;
   globalReleaseStatus: GlobalReleaseStatus; // Global release status fallback
   publicationStatus: PublicationStatus; // Editorial status (DRAFT, PUBLISHED, ARCHIVED)
+  festivalBucketId?: string | null; // Optional Festival / Event ReleaseBucket._id
 
   // Atomic Rating Metrics
   ratingSum: number;
   ratingCount: number;
   averageRating: number;
+
+  // Budget & Box Office (optional; recovery % is computed, never stored)
+  budget?: number | null;
+  grossCollection?: number | null;
+  currency?: string | null;
+  boxOfficeVerdict?: BoxOfficeVerdict | null;
 
   // SEO & Metadata
   seoTitle?: string | null;

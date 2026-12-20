@@ -2,52 +2,115 @@
 
 @layer base {
   :root {
-    --background: hsl(220 20% 98%);
-    --foreground: hsl(224 71.4% 4.1%);
+    --background: hsl(43 22% 96%);
+    --foreground: hsl(229 27% 8%);
     --card: hsl(0 0% 100%);
-    --card-foreground: hsl(224 71.4% 4.1%);
+    --card-foreground: hsl(229 27% 8%);
     --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(224 71.4% 4.1%);
-    --primary: hsl(38 92% 50%);
+    --popover-foreground: hsl(229 27% 8%);
+    --primary: hsl(245 58% 51%);
     --primary-foreground: hsl(0 0% 100%);
-    --secondary: hsl(220 14.3% 95.9%);
-    --secondary-foreground: hsl(220.9 39.3% 11%);
-    --muted: hsl(220 14.3% 95.9%);
-    --muted-foreground: hsl(220 8.9% 46.1%);
-    --accent: hsl(199 89% 48%);
-    --accent-foreground: hsl(0 0% 100%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(210 20% 98%);
-    --border: hsl(220 13% 91%);
-    --input: hsl(220 13% 91%);
-    --ring: hsl(38 92% 50%);
+    --secondary: hsl(43 18% 92%);
+    --secondary-foreground: hsl(229 27% 12%);
+    --muted: hsl(43 18% 92%);
+    --muted-foreground: hsl(232 17% 35%);
+    --accent: hsl(226 100% 97%);
+    --accent-foreground: hsl(245 58% 44%);
+    --destructive: hsl(345 83% 41%);
+    --destructive-foreground: hsl(0 0% 100%);
+    --success: hsl(152 81% 96%);
+    --success-foreground: hsl(161 94% 24%);
+    --warning: hsl(38 92% 90%);
+    --warning-foreground: hsl(28 85% 24%);
+    --info: hsl(214 100% 97%);
+    --info-foreground: hsl(224 76% 48%);
+    --border: hsl(43 16% 86%);
+    --input: hsl(43 16% 86%);
+    --ring: hsl(245 58% 51%);
+    --editorial: hsl(227 29% 6%);
+    --editorial-foreground: hsl(0 0% 98%);
     --radius: 0.75rem;
+
+    /* Modern Editorial Cinema tokens */
+    --bg-canvas: #F8F7F4;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #EFEDE8;
+    --bg-glass: rgba(255, 255, 255, 0.78);
+    --text-primary: #0F111A;
+    --text-secondary: #4A4E69;
+    --border-hairline: #E2DFD7;
+    --accent-indigo: #4338CA;
+    --accent-blue: #1D4ED8;
+    --accent-violet: #6D28D9;
+    --accent-coral: #BE123C;
+    --accent-jade: #047857;
+    --tint-indigo: #EEF2FF;
+    --tint-blue: #EFF6FF;
+    --tint-violet: #F5F3FF;
+    --tint-coral: #FFF1F2;
+    --tint-jade: #ECFDF5;
+    --hero-bg-1: rgba(67, 56, 202, 0.08);
+    --hero-bg-2: rgba(190, 18, 60, 0.07);
+    --hero-bg-3: rgba(109, 40, 217, 0.07);
   }
 
   .dark {
-    --background: hsl(224 71% 4%);
-    --foreground: hsl(210 20% 98%);
-    --card: hsl(224 65% 7%);
-    --card-foreground: hsl(210 20% 98%);
-    --popover: hsl(224 65% 7%);
-    --popover-foreground: hsl(210 20% 98%);
-    --primary: hsl(38 92% 50%);
-    --primary-foreground: hsl(224 71% 4%);
-    --secondary: hsl(215 27.9% 16.9%);
-    --secondary-foreground: hsl(210 20% 98%);
-    --muted: hsl(215 27.9% 14%);
-    --muted-foreground: hsl(217.9 10.6% 64.9%);
-    --accent: hsl(199 89% 48%);
-    --accent-foreground: hsl(224 71% 4%);
-    --destructive: hsl(0 62.8% 30.6%);
-    --destructive-foreground: hsl(210 20% 98%);
-    --border: hsl(215 27.9% 16.9%);
-    --input: hsl(215 27.9% 16.9%);
-    --ring: hsl(38 92% 50%);
+    --background: hsl(227 29% 6%);
+    --foreground: hsl(225 22% 96%);
+    --card: hsl(228 28% 10%);
+    --card-foreground: hsl(225 22% 96%);
+    --popover: hsl(228 28% 11%);
+    --popover-foreground: hsl(225 22% 96%);
+    --primary: hsl(234 89% 74%);
+    --primary-foreground: hsl(227 29% 8%);
+    --secondary: hsl(228 28% 15%);
+    --secondary-foreground: hsl(225 22% 94%);
+    --muted: hsl(228 28% 15%);
+    --muted-foreground: hsl(227 17% 69%);
+    --accent: hsla(239, 84%, 67%, 0.16);
+    --accent-foreground: hsl(234 89% 82%);
+    --destructive: hsl(351 95% 71%);
+    --destructive-foreground: hsl(0 0% 100%);
+    --success: hsla(160, 84%, 39%, 0.16);
+    --success-foreground: hsl(156 72% 67%);
+    --warning: hsl(35 65% 16%);
+    --warning-foreground: hsl(38 92% 74%);
+    --info: hsla(217, 91%, 60%, 0.16);
+    --info-foreground: hsl(213 94% 68%);
+    --border: hsl(228 24% 19%);
+    --input: hsl(228 24% 19%);
+    --ring: hsl(234 89% 74%);
+    --editorial: hsl(227 32% 4%);
+    --editorial-foreground: hsl(225 22% 96%);
+
+    /* Modern Editorial Cinema tokens (Dark) */
+    --bg-canvas: #0B0D14;
+    --bg-surface: #131622;
+    --bg-elevated: #1B1F30;
+    --bg-glass: rgba(19, 22, 34, 0.78);
+    --text-primary: #F4F5F8;
+    --text-secondary: #A1A7BD;
+    --border-hairline: #252A3D;
+    --accent-indigo: #818CF8;
+    --accent-blue: #60A5FA;
+    --accent-violet: #A78BFA;
+    --accent-coral: #FB7185;
+    --accent-jade: #34D399;
+    --tint-indigo: rgba(99, 102, 241, 0.16);
+    --tint-blue: rgba(59, 130, 246, 0.16);
+    --tint-violet: rgba(139, 92, 246, 0.16);
+    --tint-coral: rgba(244, 63, 94, 0.16);
+    --tint-jade: rgba(16, 185, 129, 0.16);
+    --hero-bg-1: rgba(129, 140, 248, 0.14);
+    --hero-bg-2: rgba(251, 113, 133, 0.10);
+    --hero-bg-3: rgba(167, 139, 250, 0.12);
   }
 }
 
 @theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -64,9 +127,18 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
+  --color-hairline: var(--border-hairline);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-editorial: var(--editorial);
+  --color-editorial-foreground: var(--editorial-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -76,4 +148,253 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
+/* Rich Typographic Poster & Hero Palettes (Light & Dark Mode) */
+.poster-theme-0 {
+  background: linear-gradient(135deg, hsl(240 16% 11%) 0%, hsl(32 48% 20%) 100%);
+  color: hsl(0 0% 98%);
+}
+.poster-theme-1 {
+  background: linear-gradient(135deg, hsl(224 54% 16%) 0%, hsl(202 64% 26%) 100%);
+  color: hsl(0 0% 98%);
+}
+.poster-theme-2 {
+  background: linear-gradient(135deg, hsl(346 58% 18%) 0%, hsl(356 62% 28%) 100%);
+  color: hsl(0 0% 98%);
+}
+.poster-theme-3 {
+  background: linear-gradient(135deg, hsl(164 56% 14%) 0%, hsl(174 52% 24%) 100%);
+  color: hsl(0 0% 98%);
+}
+.poster-theme-4 {
+  background: linear-gradient(135deg, hsl(268 48% 18%) 0%, hsl(248 52% 28%) 100%);
+  color: hsl(0 0% 98%);
+}
+.poster-theme-5 {
+  background: linear-gradient(135deg, hsl(16 60% 18%) 0%, hsl(28 65% 28%) 100%);
+  color: hsl(0 0% 98%);
+}
+
+/* Homepage Mystery Box Unbox Animations */
+@keyframes mysteryUnbox {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mysteryCardPop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-mystery-unbox {
+  animation: mysteryUnbox 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-mystery-card {
+  animation: mysteryCardPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mystery-unbox,
+  .animate-mystery-card,
+  .animate-slide-right {
+    animation: none !important;
+  }
+}
+
+@layer utilities {
+  /* Animated blob background for hero */
+  @keyframes blob {
+    0%, 100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(30px, -20px) scale(1.08);
+    }
+    66% {
+      transform: translate(-20px, 20px) scale(0.95);
+    }
+  }
+  .animate-blob {
+    animation: blob 8s ease-in-out infinite;
+  }
+
+  /* Card fade-in with slide */
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-card-in {
+    animation: card-in 0.45s ease-out both;
+  }
+
+  /* Mystery box entrance */
+  @keyframes mystery-box-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  .animate-mystery-box-in {
+    animation: mystery-box-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Mystery card reveal */
+  @keyframes mystery-card-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px) rotateX(-4deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0);
+    }
+  }
+  .animate-mystery-card {
+    animation: mystery-card-reveal 0.4s ease-out both;
+  }
+
+  /* Modern Editorial Cinema Surfaces & Effects */
+  .glass-pill {
+    background-color: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .surface-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+  }
+
+  .elevated-surface {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .arch-grid {
+    background-image:
+      linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+  }
+
+  @keyframes meshShift {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+  }
+  .hero-mesh {
+    background:
+      radial-gradient(circle at 12% 18%, var(--hero-bg-1) 0%, transparent 48%),
+      radial-gradient(circle at 86% 24%, var(--hero-bg-2) 0%, transparent 45%),
+      radial-gradient(circle at 55% 88%, var(--hero-bg-3) 0%, transparent 50%),
+      var(--bg-canvas);
+    background-size: 130% 130%;
+    animation: meshShift 16s ease-in-out infinite alternate;
+  }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .orbit-spin {
+    animation: orbitSpin 28s linear infinite;
+  }
+
+  @keyframes heroSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-content-enter {
+    animation: heroSlideIn 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .animate-float-slow {
+    animation: floatSlow 5.5s ease-in-out infinite;
+  }
+
+  @keyframes orbitSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+  .orbit-spin-reverse {
+    animation: orbitSpinReverse 38s linear infinite;
+  }
+
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .animate-bar-grow {
+    transform-origin: left;
+    animation: barGrow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }

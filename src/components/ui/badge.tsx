@@ -16,6 +16,8 @@ const badgeVariants = cva(
         outline: "text-foreground border-border",
         accent:
           "border-accent/30 bg-accent/15 text-accent hover:bg-accent/25",
+        success:
+          "border-transparent bg-success text-success-foreground",
       },
     },
     defaultVariants: {

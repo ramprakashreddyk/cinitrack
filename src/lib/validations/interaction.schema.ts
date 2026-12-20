@@ -40,7 +40,47 @@ export const watchlistSchema = z.object({
   status: z.enum(["PLAN_TO_WATCH", "WATCHED"]).default("PLAN_TO_WATCH"),
 });
 
+export const bannerReorderSchema = z.object({
+  orderedIds: z
+    .array(objectIdSchema)
+    .min(1, { message: "At least one banner ID is required" }),
+});
+
+export const announcementTypeEnum = z.enum([
+  "GENERAL",
+  "CAST_UPDATE",
+  "RELEASE_UPDATE",
+  "TRAILER",
+  "POSTER",
+  "TITLE_CHANGE",
+  "CREW_UPDATE",
+  "AWARD",
+]);
+
+export const movieAnnouncementSchema = z.object({
+  movieId: objectIdSchema,
+  type: announcementTypeEnum.default("GENERAL"),
+  headline: z
+    .string()
+    .trim()
+    .min(1, { message: "Headline is required" })
+    .max(300),
+  body: z.string().trim().max(5000).nullable().optional(),
+  imageUrl: optionalSafeUrlSchema,
+  externalLink: optionalSafeUrlSchema,
+  isPublished: z.boolean().default(false),
+  publishedAt: z.coerce.date().nullable().optional(),
+});
+
+/** movieId comes from the URL for nested announcement routes. */
+export const movieAnnouncementBodySchema = movieAnnouncementSchema.omit({
+  movieId: true,
+});
+
 export type BannerInput = z.infer<typeof bannerSchema>;
+export type BannerReorderInput = z.infer<typeof bannerReorderSchema>;
 export type RatingInput = z.infer<typeof ratingSchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;
 export type WatchlistInput = z.infer<typeof watchlistSchema>;
+export type MovieAnnouncementInput = z.infer<typeof movieAnnouncementSchema>;
+export type MovieAnnouncementBodyInput = z.infer<typeof movieAnnouncementBodySchema>;

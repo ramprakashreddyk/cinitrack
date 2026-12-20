@@ -24,10 +24,10 @@
 | :--- | :--- | :---: | :--- | :---: |
 | **Phase 1** | Project Initialization, Design System & Core Configuration | MVP | None | ✅ Completed |
 | **Phase 2** | Database Layer, Connection Singleton & Domain Data Contracts | MVP | Phase 1 | ✅ Completed |
-| **Phase 3** | Authentication, RBAC Engine & Super Admin Bootstrap | MVP | Phase 2 | ⏳ Pending |
-| **Phase 4** | Master Data Management (Taxonomy Engine) | MVP | Phase 3 | ⏳ Pending |
-| **Phase 5** | People & Talent Directory Module | MVP | Phase 4 | ⏳ Pending |
-| **Phase 6** | Company Management (Production & Distribution) | MVP | Phase 4 | ⏳ Pending |
+| **Phase 3** | Authentication, RBAC Engine & Super Admin Bootstrap | MVP | Phase 2 | ✅ Completed |
+| **Phase 4** | Master Data Management (Taxonomy Engine) | MVP | Phase 3 | ✅ Completed |
+| **Phase 5** | People & Talent Directory Module | MVP | Phase 4 | ✅ Completed |
+| **Phase 6** | Company Management (Production & Distribution) | MVP | Phase 4 | ✅ Completed |
 | **Phase 7** | Movie Management Studio & Multi-Region Release Engine | MVP | Phase 4, 5, 6 | ⏳ Pending |
 | **Phase 8** | Promotional Banner & Carousel Engine | MVP | Phase 7 | ⏳ Pending |
 | **Phase 9** | Admin Dashboard Analytics, User Administration & Audit Logs | MVP | Phase 3, 7, 8 | ⏳ Pending |
@@ -35,7 +35,7 @@
 | **Phase 11**| Global Movie Catalog, Search & Region-Aware Facet Filtering | MVP | Phase 4, 7 | ⏳ Pending |
 | **Phase 12**| Movie Details Presentation, Media Lightbox & Regional Schedules | MVP | Phase 7 | ⏳ Pending |
 | **Phase 13**| Talent & Person Profiles with Categorized Filmography | MVP | Phase 5, 7 | ⏳ Pending |
-| **Phase 14**| User Watchlist, Independent Ratings/Reviews & Final QA | MVP | Phase 3, 7, 12 | ⏳ Pending |
+| **Phase 14**| User Watchlist, Independent Ratings/Reviews & Final QA | MVP | Phase 3, 7, 12 | 🔄 In Progress |
 
 ---
 
@@ -121,7 +121,7 @@
 ---
 
 ### Phase 3: Authentication, RBAC Engine & Super Admin Bootstrap
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Implement secure authentication, session management, role-based access control (`SUPER_ADMIN`, `ADMIN`, `USER`), account suspension safeguards, forgot-password flow, and a bootstrap script for the initial Super Admin. Next.js 16 `src/proxy.ts` handles preliminary route redirects, while every protected Server Action and Route Handler rigorously verifies authentication, account status, and role permissions.
 - **Dependencies**: Phase 2.
 - **Constraints**: No paid third-party auth services; secure HTTP-only cookies; password hashing with `bcryptjs`. Minimum required env vars: `MONGODB_URI`, `AUTH_SECRET`.
@@ -140,131 +140,101 @@
   - Implemented `src/services/auth.service.ts` (`registerUser`, `loginUser`, `getAuthenticatedUser`, `changeUserPassword`) with live `status` and `tokenVersion` verification.
   - Created Node.js Route Handlers: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/session`, `/api/auth/me`, `/api/auth/change-password`.
   - Verified all auth flows and session invalidation via `scripts/test-auth-routes.ts` and `tsc --noEmit`.
-- [ ] **Task 3.3: Super Admin CLI Bootstrap Script**
+- [x] **Task 3.3: Super Admin CLI Bootstrap Script**
   - **Classification**: MVP | **Complexity**: S
-  - **Backend / Database**: Create a standalone Node CLI script `scripts/seed-superadmin.ts` to bootstrap the initial Super Admin:
-    - Reads email and password from CLI arguments or environment variables.
-    - Creates or updates account to `role: "SUPER_ADMIN"`, `status: "ACTIVE"`.
-  - **Testing & Verification**: Run script; verify user created in MongoDB; verify cannot be demoted if it is the only active Super Admin.
-  - **Deliverables**: `scripts/seed-superadmin.ts`.
-  - **Acceptance Criteria**: Script runs idempotently without corrupting existing database data.
-- [ ] **Task 3.4: RBAC Server Action/Route Guards & Next.js 16 Proxy**
+  - Created idempotent CLI script `scripts/seed-superadmin.ts` and `npm run seed:superadmin` in `package.json`.
+  - Supports `--email=`, `--password=`, `--name=` CLI args or `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD` env vars (defaults to `admin@cinetrack.com`).
+  - Verified idempotent creation and duplicate-safe re-execution against MongoDB Atlas (`cinetrack`) and `tsc --noEmit`.
+- [x] **Task 3.4: RBAC Server Action/Route Guards & Next.js 16 Proxy**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement Next.js 16 `src/proxy.ts` for preliminary route-level redirects (e.g. redirecting unauthenticated users from `/admin` to `/login`).
-  - **Backend (Critical Security Layer)**: Implement `requireAuth()`, `requireAdmin()`, and `requireSuperAdmin()` in `src/lib/auth/guards.ts`. **Every single protected Server Action and Route Handler directly invokes these guards** to verify session validity, live account `status === "ACTIVE"`, and role permissions against the database.
-  - **Testing & Verification**: Verify that bypassing the proxy via direct API curl without a valid cookie is strictly rejected with HTTP 401/403.
-  - **Deliverables**: `src/proxy.ts`, `src/lib/auth/guards.ts`.
-  - **Acceptance Criteria**: Zero reliance on proxy alone for data security; every administrative handler validates permissions independently.
-- [ ] **Task 3.5: Public Auth UI (Login, Register & Password Recovery)**
+  - Implemented Next.js 16 `src/proxy.ts` for preliminary route-level redirects (`/admin/*`, `/watchlist/*`, `/login`, `/register`, `/forgot-password`).
+  - Implemented authoritative server-side guards in `src/lib/auth/guards.ts`: `requireAuth()`, `requireRole()`, `requireAdmin()`, `requireSuperAdmin()`, `assertNotLastSuperAdmin()`, and `handleGuardError()`.
+  - Verified last-Super-Admin safeguard and TypeScript compilation via `scripts/test-rbac-guards.ts` and `tsc --noEmit`.
+- [x] **Task 3.5: Public Auth UI (Login, Register & Password Recovery)**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/login`, `/register`, and `/forgot-password` pages using shadcn `Card`, `Button`, `Input`, `Form`, and `react-hook-form` + Zod resolver.
-  - **Frontend**: Include loading spinners on submit buttons, clear error callouts (`Alert`), and redirect handling to intended destination (`returnUrl`).
-  - **Frontend**: Comply strictly with `rules.md` (no static colors, standard typography, Light/Dark mode).
-  - **Testing & Verification**: Form validation errors trigger inline; successful login redirects smoothly; dark mode colors render with high contrast.
-  - **Deliverables**: `src/app/(auth)/login/page.tsx`, `src/app/(auth)/register/page.tsx`, `src/app/(auth)/forgot-password/page.tsx`.
-  - **Acceptance Criteria**: Form submit disabled during flight; full keyboard navigability (Tab, Enter).
+  - Updated `src/constants/colors.ts` and `src/app/globals.css` with Figma Light & Dark HSL design tokens.
+  - Added shadcn/ui primitives: `Input`, `Label`, `Checkbox`, `Alert`, `Form` (`src/components/ui/`).
+  - Created reusable `AuthShell`, `PasswordInput`, `LoginForm`, `RegisterForm`, and `ForgotPasswordForm` (`src/components/auth/`).
+  - Created `/login`, `/register`, and `/forgot-password` pages matching the Figma split-screen editorial design with full responsiveness and Light/Dark mode support.
+  - Verified clean TypeScript and Next.js production build (`next build --webpack`) with zero errors.
 
 ---
 
 ### Phase 4: Master Data Management (Taxonomy Engine)
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the centralized management engine for reusable global taxonomies with **Countries and Film Industries treated as distinct, linked entities** (e.g., Country: India $\rightarrow$ Industries: Bollywood, Tollywood, Kollywood), plus Genres, Languages, Certifications by Country, and Production Types. Strict reference integrity protects any master data item from deletion if referenced by any collection.
 - **Dependencies**: Phase 3.
 
 #### Tasks:
-- [ ] **Task 4.1: Master Data Backend Service & Reference Protection**
+- [x] **Task 4.1: Master Data Backend Service & Reference Protection**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement `src/services/master-data.service.ts` and routes at `ENDPOINTS.MASTER_DATA.*`:
-    - CRUD for Countries (`code`, `name`, `continent`).
-    - CRUD for Film Industries (`name`, linked `countryId`, `description`).
-    - CRUD for Genres, Languages, Certifications, and Production Types.
-    - **Global Reference Integrity Protection**: Prior to deleting or deactivating any master data record, query across all collections (`movies`, `people`, `companies`, `movie_releases`) and block hard deletion if referenced, returning a descriptive error.
-  - **Testing & Verification**: Attempt deleting a country referenced by a company or movie release; verify deletion is blocked with HTTP 400 and reference count details.
-  - **Deliverables**: `src/services/master-data.service.ts`, `src/app/api/master-data/route.ts`, `src/app/api/master-data/[id]/route.ts`.
-  - **Acceptance Criteria**: Admin-only routes; duplicate codes/names rejected with 409 Conflict.
-- [ ] **Task 4.2: Master Data Seed Script (Global Curated Datasets)**
+  - Updated `ENDPOINTS.MASTER_DATA` in `src/config/endpoints.ts` with `BASE`, `BY_ID`, `FILM_INDUSTRIES`, and `FILM_INDUSTRY_BY_ID`.
+  - Implemented `src/services/master-data.service.ts` with CRUD for Countries, Film Industries (linked via `countryId`), and Master Data items (`GENRE`, `LANGUAGE`, `CERTIFICATION`, `PRODUCTION_TYPE`).
+  - Implemented Global Reference Integrity Protection blocking hard deletion when referenced by any collection.
+  - Created admin-guarded Route Handlers under `src/app/api/master-data/*`.
+  - Verified duplicate rejection, reference protection, and TypeScript compilation via `scripts/test-master-data.ts` and `tsc --noEmit`.
+- [x] **Task 4.2: Master Data Seed Script (Global Curated Datasets)**
   - **Classification**: MVP | **Complexity**: S
-  - **Backend / Database**: Create `scripts/seed-master-data.ts` to pre-seed:
-    - 40+ Top Film Countries (US, IN, GB, FR, JP, KR, NG, DE, IT, ES, etc.).
-    - Distinct Film Industries mapped to Countries (US: Hollywood, Indie; IN: Bollywood, Tollywood, Kollywood, Mollywood, Sandalwood; KR: Chungmuro; NG: Nollywood; JP: Japanese Cinema / Anime).
-    - 20+ Global Genres (Action, Drama, Sci-Fi, Film Noir, Thriller, Romance, Horror, etc.).
-    - 30+ Common Global Languages (English, Hindi, Telugu, Tamil, Korean, Japanese, French, etc.).
-    - Regional Certification Systems (US: MPAA, UK: BBFC, IN: CBFC, JP: EIRIN).
-    - Production Types (Theatrical, Direct-to-Digital / OTT, Festival Premiere, Physical Media).
-  - **Testing & Verification**: Run script on fresh database; verify idempotent execution (`upsert`).
-  - **Deliverables**: `scripts/seed-master-data.ts`.
-  - **Acceptance Criteria**: Zero duplicate records created on repeated script runs.
-- [ ] **Task 4.3: Master Data Admin Management UI**
+  - Created idempotent `upsert` seed script `scripts/seed-master-data.ts` and `npm run seed:masterdata` in `package.json`.
+  - Pre-seeded 36 countries, 13 film industries (linked to `countryId`), 22 genres, 26 languages, 19 regional certifications (MPAA, CBFC, BBFC, EIRIN), and 5 production types.
+  - Verified idempotent execution twice against MongoDB Atlas (`cinetrack`) and `tsc --noEmit`.
+- [x] **Task 4.3: Master Data Admin Management UI**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/admin/master-data` with tabs for each taxonomy category (`Countries`, `Film Industries`, `Genres`, `Languages`, `Certifications`, `Production Types`).
-  - **Frontend**: Provide search filter, active toggle, add modal, edit modal, and confirmation dialog displaying referenced usage before deactivation.
-  - **Testing & Verification**: Verify adding an industry under a country displays correctly; verify mobile responsive scrolling on data tables.
-  - **Deliverables**: `src/app/(admin)/admin/master-data/page.tsx`, `src/components/admin/master-data-table.tsx`, `src/components/admin/master-data-modal.tsx`.
-  - **Acceptance Criteria**: Loading skeletons during fetch; empty state if no records match search query.
+  - Added shadcn/ui primitives: `Table`, `Dialog`, `Select`, `Skeleton`, `Switch` (`src/components/ui/`).
+  - Created reusable no-sidebar `AdminShell` (`src/components/admin/admin-shell.tsx`) with top user pill, `ThemeToggle`, `STUDIO` badge, CineTrack brand, and floating bottom dock navigation, wired into protected `src/app/(admin)/admin/layout.tsx`.
+  - Built `/admin/master-data` (`MasterDataManager` & `MasterDataModal`) with 6 category stat-tab cards, search, `All` / `Active Only` toggle, responsive table, Add/Edit modals, and reference-safe Delete confirmation dialog.
+  - Verified clean TypeScript and Next.js production build (`next build --webpack`) with zero errors.
 
 ---
 
 ### Phase 5: People & Talent Directory Module
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the centralized, reusable talent directory (Actors, Actresses, Directors, Producers, Writers, Music Directors, Cinematographers, Editors, Crew) with duplicate detection, safe image URL rendering (supporting URLs without specific file extensions), and reusable talent selectors.
 - **Dependencies**: Phase 4.
 
 #### Tasks:
-- [ ] **Task 5.1: Talent Backend Service & CRUD Route Handlers**
+- [x] **Task 5.1: Talent Backend Service & CRUD Route Handlers**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement `src/services/person.service.ts` and routes at `ENDPOINTS.PEOPLE.*`:
-    - Full-text and prefix search endpoint (`ENDPOINTS.PEOPLE.SEARCH?q=...`) for debounced autocomplete.
-    - CRUD handlers with duplicate detection check (warns if person with same name and birth year exists).
-    - Image URL validator: Accepts valid HTTPS schemes without requiring static file extensions (`.jpg`/`.png`), safely rendering user-supplied CDN URLs.
-  - **Testing & Verification**: Test search endpoint pagination and filtering; test duplicate warning flag; verify deletion blocked if linked to any `movie_credits`.
-  - **Deliverables**: `src/services/person.service.ts`, `src/app/api/people/route.ts`, `src/app/api/people/[id]/route.ts`.
-  - **Acceptance Criteria**: Deletion blocked if person has active linked credits in movies.
-- [ ] **Task 5.2: Talent Admin Management UI & Reusable Talent Picker**
+  - Implemented `src/services/person.service.ts` with paginated listing (`creditCount` aggregation), autocomplete search (`searchPeople`), duplicate detection (`409 Conflict`), and `MovieCredit` reference protection (`400 Bad Request`).
+  - Created Route Handlers: `/api/people`, `/api/people/search`, and `/api/people/[id]` with `requireAdmin()` on all writes.
+  - Verified CRUD, query-parameterized image URLs, autocomplete search, and TypeScript compilation via `scripts/test-people.ts` and `tsc --noEmit`.
+- [x] **Task 5.2: Talent Admin Management UI & Reusable Talent Picker**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/admin/people` listing page with responsive cards/table, search bar, and profession filter pills.
-  - **Frontend**: Build Add/Edit Person modal with form validation (Name, `countryId`, Birth Date, Primary Professions multi-select, Bio textarea, Image URL preview).
-  - **Frontend**: Build a reusable `TalentCombobox` component with debounced search and inline "Add New Person" shortcut for use inside movie credit forms.
-  - **Testing & Verification**: Test image preview handles broken or query-param URLs with graceful fallback initials avatar; test talent combobox debouncing.
-  - **Deliverables**: `src/app/(admin)/admin/people/page.tsx`, `src/components/admin/person-modal.tsx`, `src/components/admin/talent-combobox.tsx`.
-  - **Acceptance Criteria**: Fallback shows initials when URL is empty or fails to load.
+  - Added `Textarea` primitive (`src/components/ui/textarea.tsx`) and `personClient` (`src/services/client/person.client.ts`).
+  - Created `usePeople` (`src/hooks/usePeople.ts`) and `useTalentSearch` (`src/hooks/useTalentSearch.ts`) self-contained hooks with toast feedback and zero pagination (`?all=true`).
+  - Built `/admin/people` (`PeopleManager` & `src/app/(admin)/admin/people/page.tsx`) matching the 12-column Figma split layout (role filter pills, search, table, inline Create/Edit Person card, reference-safe Delete modal).
+  - Built reusable `TalentCombobox` (`src/components/admin/people/talent-combobox.tsx`) for movie credits.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 6: Company Management (Production & Distribution)
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build a unified Company directory supporting `PRODUCTION`, `DISTRIBUTION`, or `BOTH` company types, manual logo URLs, country affiliations, duplicate detection, and unified `/api/companies` endpoints.
 - **Dependencies**: Phase 4.
 
 #### Tasks:
-- [ ] **Task 6.1: Company Backend Service & Unified `/api/companies` Endpoints**
+- [x] **Task 6.1: Company Backend Service & Unified `/api/companies` Endpoints**
   - **Classification**: MVP | **Complexity**: S
-  - **Backend**: Implement `src/services/company.service.ts` and routes at `/api/companies`:
-    - Update `src/config/endpoints.ts` to map `ENDPOINTS.COMPANIES` to `/api/companies`.
-    - Type filter (`PRODUCTION`, `DISTRIBUTION`, `BOTH`).
-    - Company search endpoint for autocomplete in movie forms.
-    - CRUD handlers with duplicate company name check.
-    - Reference integrity check: Block deletion if company is linked to movie production houses or regional distributors.
-  - **Testing & Verification**: Verify company cannot be deleted if associated with active movie releases or production credits.
-  - **Deliverables**: `src/services/company.service.ts`, `src/app/api/companies/route.ts`, `src/app/api/companies/[id]/route.ts`.
-  - **Acceptance Criteria**: Clean error returned on deletion attempt of referenced company.
-- [ ] **Task 6.2: Company Admin Management UI & Company Combobox**
+  - Implemented `src/services/company.service.ts` supporting `PRODUCTION`, `DISTRIBUTION`, and `BOTH` types, unpaginated (`?all=true`) & paginated listing, `referenceCount` aggregation (`productionCompanyIds` + `distributorId`), autocomplete search, duplicate name rejection (`409 Conflict`), and reference integrity protection (`400 Bad Request`).
+  - Created Route Handlers: `/api/companies`, `/api/companies/search`, and `/api/companies/[id]` with `requireAdmin()` on all writes.
+  - Verified CRUD, duplicate check, `BOTH` search matching, and TypeScript compilation via `scripts/test-companies.ts` and `tsc --noEmit`.
+- [x] **Task 6.2: Company Admin Management UI & Company Combobox**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/admin/companies` with company type filters, search, and logo thumbnail display.
-  - **Frontend**: Build Add/Edit Company modal (Name, Type, `countryId`, Founded Year, Description, Website URL, Logo URL with live preview).
-  - **Frontend**: Build reusable `CompanyCombobox` component for selecting production companies and regional distributors in movie builder.
-  - **Testing & Verification**: Verify responsive layout; verify broken logo URLs display clean fallback icon.
-  - **Deliverables**: `src/app/(admin)/admin/companies/page.tsx`, `src/components/admin/company-modal.tsx`, `src/components/admin/company-combobox.tsx`.
-  - **Acceptance Criteria**: Smooth keyboard selection; clean empty state when no companies are found.
+  - Created `companyClient` (`src/services/client/company.client.ts`), `useCompanies` (`src/hooks/useCompanies.ts`), and `useCompanySearch` (`src/hooks/useCompanySearch.ts`) with toast notifications and zero pagination (`?all=true`).
+  - Built `/admin/companies` (`CompaniesManager` & `src/app/(admin)/admin/companies/page.tsx`) with full-width directory table, type filter pills (`All`, `Production`, `Distribution`, `Both`), search, Add/Edit Company popup modal, and reference-safe Delete confirmation dialog.
+  - Built reusable `CompanyCombobox` (`src/components/admin/companies/company-combobox.tsx`) for movie production companies and regional distributors.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 7: Movie Management Studio & Multi-Region Release Engine
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the central administrative movie studio featuring a multi-tab builder, decoupled publication status (`Draft`, `Published`, `Archived`), global release fallbacks (`primaryReleaseDate`, `globalReleaseStatus`), separate `MovieRelease` records with type-specific statuses, duplicate release prevention, linked `MovieCredit` records, and manual media URL management.
 - **Dependencies**: Phase 4, Phase 5, Phase 6.
 
 #### Tasks:
-- [ ] **Task 7.1: Movie & Regional Release Backend Services**
+- [x] **Task 7.1: Movie & Regional Release Backend Services**
   - **Classification**: MVP | **Complexity**: L
   - **Backend / Database**: Implement `src/services/movie.service.ts` and `src/services/movie-release.service.ts`:
     - Create movie with auto-generated unique slug.
@@ -280,277 +250,163 @@
   - **Testing & Verification**: Attempt adding duplicate release record (rejected with 409); verify saving a draft movie does not expose it to public endpoints; verify global fallback date does not mark the film as showing in every country.
   - **Deliverables**: `src/services/movie.service.ts`, `src/services/movie-release.service.ts`, `src/app/api/movies/route.ts`, `src/app/api/movies/[id]/route.ts`, `src/app/api/movies/[id]/releases/route.ts`.
   - **Acceptance Criteria**: Non-admins receive 404 for draft/archived movies.
-- [ ] **Task 7.2: Movie Credits Service**
+- [x] **Task 7.2: Movie Credits Service**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend / Database**: Implement `src/services/movie-credit.service.ts`:
-    - Manage `MovieCredit` documents (`personId`, `movieId`, `department`, `role`, `characterName`, `billingOrder`).
-    - Batch update credits during movie edit.
-  - **Testing & Verification**: Test reordering credits; test removing a credit does not delete the underlying `Person`.
-  - **Deliverables**: `src/services/movie-credit.service.ts`, `src/app/api/movies/[id]/credits/route.ts`.
-  - **Acceptance Criteria**: Credits maintain deterministic order when returned.
-- [ ] **Task 7.3: Multi-Tab Movie Builder UI (`/admin/movies/new` & `/admin/movies/[id]/edit`)**
+  - Added `CREDITS` & `CREDIT_BY_ID` to `ENDPOINTS.MOVIES` (`src/config/endpoints.ts`) and `movieCreditBodySchema` / `batchMovieCreditsSchema` (`src/lib/validations/movie.schema.ts`).
+  - Implemented `src/services/movie-credit.service.ts` (`listMovieCredits`, `addMovieCredit`, `batchReplaceMovieCredits`, `updateMovieCredit`, `removeMovieCredit`) with deterministic `billingOrder` sorting and draft/archived visibility checks.
+  - Created Route Handlers: `src/app/api/movies/[id]/credits/route.ts` (`GET`, `POST`, `PUT`) and `src/app/api/movies/[id]/credits/[creditId]/route.ts` (`PATCH`, `DELETE`) guarded by `requireAdmin()` on writes.
+  - Verified deterministic ordering, batch reorder, non-admin `404` on draft movies, Person preservation on credit removal, and TypeScript compilation via `scripts/test-movie-credits.ts` and `tsc --noEmit`.
+- [x] **Task 7.3: Multi-Section Movie Builder & Draft Preview UI (`/admin/movies/new`, `/admin/movies/[id]/edit`, `/admin/movies/[id]/preview`)**
   - **Classification**: MVP | **Complexity**: L
-  - **Frontend**: Build a tabbed movie authoring workspace using shadcn `Tabs`, `Card`, `Form`:
-    - **Tab 1: Basic Information**: Title, Original Title, Tagline, Short Description, Full Synopsis, Runtime, Country of Origin (`countryId`), Film Industry (`industryId`), Original Language, Available Languages, Genres (multi-select), Production Type, Global Fallback Primary Release Date, Global Release Status.
-    - **Tab 2: Cast & Crew Credits**: Dynamic credit rows linking to `TalentCombobox` with role selector, character name input, billing order, and inline "Add Person" trigger.
-    - **Tab 3: Production & Distribution**: Associate production companies and regional distributors using `CompanyCombobox`.
-    - **Tab 4: Media Assets (Free-Tier)**: Manual URL inputs for Poster (2:3), Landscape Banner (16:9), Gallery Images (array of URLs), YouTube/Vimeo Trailer & Teaser URLs with instant live previews (accepting query-parameterized URLs).
-    - **Tab 5: Multi-Country Releases**: Add/edit/remove country-specific release dates with local certifications, release types, type-specific release statuses, distributors, and optional streaming platforms.
-    - **Tab 6: Publishing & SEO**: Publication status radio (`Draft`, `Published`, `Archived`), SEO title, SEO description, draft preview button.
-  - **Testing & Verification**: Test form state persists across tab switches without data loss; test validation prevents publishing if required fields are missing.
-  - **Deliverables**: `src/app/(admin)/admin/movies/new/page.tsx`, `src/app/(admin)/admin/movies/[id]/edit/page.tsx`, `src/components/admin/movie-form/*.tsx`.
-  - **Acceptance Criteria**: Visual indicator for unsaved changes; live image previews handle invalid URLs safely.
-- [ ] **Task 7.4: Movie Management Table (`/admin/movies`)**
+  - Created `movieClient` (`src/services/client/movie.client.ts`), `useMovieForm` (`src/hooks/useMovieForm.ts`), and `useMoviePreview` (`src/hooks/useMoviePreview.ts`) with Zod validation, toast feedback, and `ROUTES.ADMIN.MOVIE_PREVIEW`.
+  - Built 12-column Bento `MovieEditor` (`src/components/admin/movies/movie-editor.tsx`) for `/admin/movies/new` and `/admin/movies/[id]/edit` covering Basic Information, Cast & Crew Credits (`TalentCombobox`), Multi-Country Releases (`RELEASE_STATUSES_BY_TYPE`, `CompanyCombobox`), Media URLs, Companies & Taxonomy, Publishing & SEO, and Danger Zone archive/restore.
+  - Built `MoviePreview` (`src/components/admin/movies/movie-preview.tsx`) at `/admin/movies/[id]/preview` with draft warning banner, hero backdrop/poster, cast & crew chips, country releases card, and one-click Publish Now.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
+- [x] **Task 7.4: Movie Management Table (`/admin/movies`)**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build movie inventory view with thumbnail, title, release year, publication status badge, primary release status badge, and ratings count.
-  - **Frontend**: Filters for publication status, release status, and search by title; quick action dropdown for Edit, View, Quick Publish/Unpublish, and Archive/Restore.
-  - **Testing & Verification**: Verify archiving removes movie from public views immediately; verify restore restores previous publication state.
-  - **Deliverables**: `src/app/(admin)/admin/movies/page.tsx`, `src/components/admin/movie-table.tsx`.
-  - **Acceptance Criteria**: Responsive horizontal table with sticky header and pagination controls.
+  - Created `useMoviesInventory` (`src/hooks/useMoviesInventory.ts`) loading all movies (`?all=true`) and master data without pagination.
+  - Built `MoviesInventory` (`src/components/admin/movies/movies-inventory.tsx`) at `src/app/(admin)/admin/movies/page.tsx` with publication status pills (`All`, `Published`, `Draft`, `Archived`), Industry dropdown filter, debounced search, poster thumbnails, release summary, and quick actions (`Preview`, `Edit`, `Publish`, `Unpublish`, `Archive`, `Restore`).
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 8: Promotional Banner & Carousel Engine
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build promotional banner management for the public hero section supporting desktop/mobile image URLs, movie linking, custom display ordering, scheduling windows, and active/inactive toggles.
 - **Dependencies**: Phase 7.
 
 #### Tasks:
-- [ ] **Task 8.1: Banner Backend Service & Route Handlers**
+- [x] **Task 8.1: Banner Backend Service & Route Handlers**
   - **Classification**: MVP | **Complexity**: S
-  - **Backend**: Implement `src/services/banner.service.ts` and routes at `ENDPOINTS.BANNERS.*`:
-    - Active banners query (`ENDPOINTS.BANNERS.ACTIVE`): Returns active banners within current date window (`startDate <= now <= endDate` or null dates), sorted by `displayOrder: 1`.
-    - Admin CRUD and reorder endpoint (`ENDPOINTS.BANNERS.REORDER`).
-  - **Testing & Verification**: Test date scheduling: expired banner excluded from active endpoint; inactive banner excluded.
-  - **Deliverables**: `src/services/banner.service.ts`, `src/app/api/banners/route.ts`, `src/app/api/banners/active/route.ts`, `src/app/api/banners/reorder/route.ts`.
-  - **Acceptance Criteria**: Public active endpoint returns active banners cleanly with Next.js tag revalidation.
-- [ ] **Task 8.2: Banner Management Admin UI**
+  - Added `bannerReorderSchema` (`src/lib/validations/interaction.schema.ts`) and implemented `src/services/banner.service.ts` (`listBannersAdmin`, `listActiveBanners`, `getBannerById`, `createBanner`, `updateBanner`, `deleteBanner`, `reorderBanners`) with `startDate <= endDate` validation and active date-window filtering.
+  - Created Route Handlers: `src/app/api/banners/route.ts` (`GET`, `POST`), `src/app/api/banners/active/route.ts` (`GET`), `src/app/api/banners/[id]/route.ts` (`GET`, `PATCH`, `DELETE`), and `src/app/api/banners/reorder/route.ts` (`PATCH`), guarded by `requireAdmin()` on admin/write endpoints with `revalidateTag("banners", "max")`.
+  - Verified date-window filtering, inactive/expired/future exclusion, reordering, and TypeScript compilation via `scripts/test-banners.ts`, `next typegen`, and `tsc --noEmit`.
+- [x] **Task 8.2: Banner Management Admin UI**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/admin/banners` with banner cards displaying desktop/mobile preview, linked movie title, active status switch, and display order arrows.
-  - **Frontend**: Banner modal form for Title, Subtitle, Desktop Image URL, Mobile Image URL, Associated Movie combobox, CTA Text, CTA Link, Display Order, Start Date, End Date.
-  - **Testing & Verification**: Verify responsive preview accurately displays desktop vs. mobile aspect ratios.
-  - **Deliverables**: `src/app/(admin)/admin/banners/page.tsx`, `src/components/admin/banner-modal.tsx`, `src/components/admin/banner-card.tsx`.
-  - **Acceptance Criteria**: Display order reordering updates dynamically with clear visual feedback.
+  - Created `bannerClient` (`src/services/client/banner.client.ts`) and `useBanners` (`src/hooks/useBanners.ts`) with Zod validation, toast notifications, active/disabled toggling, and display order reordering.
+  - Built `/admin/banners` (`BannersManager` in `src/components/admin/banners/banners-manager.tsx` & `src/app/(admin)/admin/banners/page.tsx`) with 16:9 banner preview cards, schedule status badges (`Active`, `Scheduled`, `Expired`, `Disabled`), up/down display order controls, Add/Edit Banner popup modal (`DialogHeader`/`DialogBody`/`DialogFooter`), and Delete confirmation dialog.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 9: Admin Dashboard Analytics, User Administration & Audit Logs
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the executive analytics dashboard, user governance module (role assignment, account suspension, session invalidation), and immutable administrative audit log tracking that cannot be deleted or modified by ordinary admins.
 - **Dependencies**: Phase 3, Phase 7, Phase 8.
 
 #### Tasks:
-- [ ] **Task 9.1: Analytics Dashboard & Statistics Service**
+- [x] **Task 9.1: Analytics Dashboard & Statistics Service**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement `src/services/analytics.service.ts` and route at `ENDPOINTS.ADMIN.METRICS`:
-    - Total movies count, published count, draft count, archived count.
-    - Counts by release status (Now Showing, Upcoming, Released).
-    - Total registered users count and active user count.
-    - Recent admin activity feed and recent user reviews list.
-  - **Frontend**: Build `/admin` dashboard with responsive stat cards (`StatCard`), quick action shortcuts, recent admin actions list, and recently added movies table.
-  - **Testing & Verification**: Verify stats update accurately after adding/publishing a movie; test responsiveness on tablet and desktop.
-  - **Deliverables**: `src/services/analytics.service.ts`, `src/app/api/admin/metrics/route.ts`, `src/app/(admin)/admin/page.tsx`, `src/components/admin/stat-card.tsx`.
-  - **Acceptance Criteria**: Clean loading skeletons for all stat cards; zero hardcoded statistics.
-- [ ] **Task 9.2: User Management & RBAC Governance (Super Admin)**
+  - **Backend**: Implemented `src/services/analytics.service.ts` (`getAdminDashboardMetrics`) and `src/app/api/admin/metrics/route.ts` (`GET`, `requireAdmin()`).
+  - **Frontend**: Created `analyticsClient` (`src/services/client/analytics.client.ts`), `useAdminDashboard` (`src/hooks/useAdminDashboard.ts`), and `AdminDashboard` Bento UI (`src/components/admin/dashboard/admin-dashboard.tsx`, `src/app/(admin)/admin/page.tsx`) with Total Cataloged Movies split bar, Release Pipeline, Community & Directory stats, Recently Added Movies filterable table, and Recent Activity audit feed.
+  - Verified via `scripts/test-analytics.ts`, `next typegen`, and `tsc --noEmit` with zero errors.
+- [x] **Task 9.2: User Management & RBAC Governance (Super Admin)**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement user management routes at `ENDPOINTS.ADMIN.USERS.*`:
-    - List users with search, role filter, status filter, and pagination.
-    - Toggle account status (`ACTIVE` vs. `SUSPENDED`).
-    - Change user role (`USER` <-> `ADMIN`).
-    - Safeguard: Block modifying, demoting, or suspending the last active `SUPER_ADMIN`.
-  - **Frontend**: Build `/admin/users` interface with status badges, role badges, and action dropdowns.
-  - **Testing & Verification**: Attempt to demote/suspend the last Super Admin (blocked with 400 Bad Request); test suspending a user immediately blocks their subsequent API requests.
-  - **Deliverables**: `src/app/(admin)/admin/users/page.tsx`, `src/components/admin/user-table.tsx`.
-  - **Acceptance Criteria**: Super Admin exclusive view; user actions require confirmation modal.
-- [ ] **Task 9.3: Immutable Administrative Audit Logging**
+  - **Backend**: Added `userRoleUpdateSchema` & `userStatusUpdateSchema` (`src/lib/validations/auth.schema.ts`), implemented `src/services/user-admin.service.ts` (`listUsersAdmin`, `getUserByIdAdmin`, `updateUserRoleAdmin`, `updateUserStatusAdmin`) with `assertNotLastSuperAdmin` safeguard, `tokenVersion` session invalidation, and `ROLE_CHANGE` / `STATUS_CHANGE` audit logging. Created `requireSuperAdmin()`-guarded routes at `/api/admin/users`, `/api/admin/users/[id]`, `/api/admin/users/[id]/role`, and `/api/admin/users/[id]/status`.
+  - **Frontend**: Created `userAdminClient` (`src/services/client/user-admin.client.ts`), `useUserManagement` (`src/hooks/useUserManagement.ts`), and `UserManagement` Bento UI (`src/components/admin/users/user-management.tsx`, `src/app/(admin)/admin/users/page.tsx`) with Super Admin sub-view switcher, account/role/governance summary cards, role/status filter pills, search, and confirmation dialog for Promote/Demote and Suspend/Activate.
+  - Verified via `scripts/test-admin-governance.ts`, `next typegen`, and `tsc --noEmit` with zero errors.
+- [x] **Task 9.3: Immutable Administrative Audit Logging**
   - **Classification**: MVP | **Complexity**: S
-  - **Backend**: Implement `src/services/audit.service.ts` to log all critical admin actions (publish/archive movie, change user role, suspend account, delete master data, moderate review).
-  - **Backend Security**: Audit log schema is append-only. **Ordinary admins cannot edit or delete audit logs** (no update/delete routes exposed).
-  - **Frontend**: Add an audit log activity feed view in `/admin/audit-logs` with admin email, action name, target entity, timestamp, and diff details.
-  - **Testing & Verification**: Perform an action; verify log entry contains admin ID, action name, target entity ID, and timestamp; verify zero delete endpoints exist.
-  - **Deliverables**: `src/services/audit.service.ts`, `src/app/(admin)/admin/audit-logs/page.tsx`.
-  - **Acceptance Criteria**: Audit logs are strictly immutable and protected.
+  - **Backend**: Implemented append-only `src/services/audit.service.ts` (`recordAuditLog`, `listAuditLogs`) and read-only `GET /api/admin/audit-logs` (`requireSuperAdmin()`). Zero update/delete routes exposed.
+  - **Frontend**: Created `useAuditLogs` (`src/hooks/useAuditLogs.ts`) and `AuditLogsView` (`src/components/admin/audit-logs/audit-logs-view.tsx`, `src/app/(admin)/admin/audit-logs/page.tsx`) with recorded-events summary, category breakdown, category filter pills (`All`, `Catalog`, `Governance`, `Moderation`), and immutable activity ledger table.
+  - Verified via `scripts/test-admin-governance.ts`, `next typegen`, and `tsc --noEmit` with zero errors.
 
 ---
 
 ### Phase 10: Public Discovery Homepage & Responsive Hero Showcase
-- **Status**: ⏳ **Pending**
-- **Objective**: Build the public-facing homepage featuring an interactive hero banner carousel, curated movie carousels (Trending, Now Showing, Upcoming, Top Rated), genre ribbons, and full responsive shell (top navbar, mobile bottom navigation, footer).
+- **Status**: ✅ **Completed**
+- **Objective**: Build the public-facing homepage featuring an interactive hero banner carousel, curated movie carousels (Trending, Now Showing, Upcoming, Top Rated), genre ribbons, and full responsive shell (Corner HUD, Floating Bottom Dock, Footer).
 - **Dependencies**: Phase 7, Phase 8.
 
 #### Tasks:
-- [ ] **Task 10.1: Responsive Hero Banner Carousel**
+- [x] **Task 10.1: Responsive Hero Banner Carousel & Trailer Lightbox**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `HeroCarousel` component featuring active banners:
-    - Auto-sliding with pause-on-hover, navigation arrows, and dot indicators.
-    - Responsive picture element rendering desktop banner image on large screens and mobile banner image on small screens.
-    - Action buttons: "Explore Movie" (links to `/movies/[slug]`), "Watch Trailer" (opens trailer modal).
-  - **Testing & Verification**: Verify swipe gestures on touch devices; test fallback hero if zero active banners exist.
-  - **Deliverables**: `src/components/home/hero-carousel.tsx`.
-  - **Acceptance Criteria**: Zero layout shift (CLS < 0.1); graceful empty state if no banners are configured.
-- [ ] **Task 10.2: Curated Homepage Movie Carousels & Taxonomy Ribbons**
+  - Built `HeroCarousel` (`src/components/home/hero-carousel.tsx`) as a 50/50 editorial split stage with active banner integration (`ENDPOINTS.BANNERS.ACTIVE`), published-movie fallback, 6s auto-slide with pause-on-hover, animated slide transitions, 4 interactive thumbnail switchers, `Explore Film` CTA, and `TrailerModal` (`src/components/movies/trailer-modal.tsx`) supporting YouTube/Vimeo embeds.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
+- [x] **Task 10.2: Curated Homepage Sections & Taxonomy Mosaic**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build reusable `MovieCarousel` with horizontal smooth scrolling:
-    - "Now Showing" section (based on active `MovieRelease` status or global status fallback).
-    - "Upcoming Releases" section.
-    - "Top Rated Worldwide" section (sorted by `averageRating: -1, ratingCount: -1`).
-    - "Browse by Genre" interactive pills ribbon.
-    - "Explore by Film Industry" cards (Hollywood, Bollywood, Tollywood, Nollywood, Asian Cinema, European Cinema).
-  - **Testing & Verification**: Verify movie cards display poster image, title, year, certification badge, and rating stars; test keyboard arrow scrolling.
-  - **Deliverables**: `src/app/page.tsx`, `src/components/home/movie-carousel.tsx`, `src/components/home/genre-ribbon.tsx`, `src/components/movies/movie-card.tsx`.
-  - **Acceptance Criteria**: Poster images render with safe aspect ratio (`aspect-[2/3]`); loading skeleton carousels during initial fetch.
-- [ ] **Task 10.3: Global Public Navigation & Mobile Dock**
+  - Created `publicHomeClient` (`src/services/client/public-home.client.ts`), `usePublicHome` (`src/hooks/usePublicHome.ts`), and `PublicHomepage` (`src/components/home/public-homepage.tsx`, `src/app/page.tsx`).
+  - Built `NowShowingIndex` (interactive numbered list + live crossfading poster/synopsis preview), `UpcomingTimeline`, `TopRatedRanked` (`#1–#5` overlapping ranked posters), and `TaxonomyMosaic` (colorful genre pills + 6 film industry image tiles).
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
+- [x] **Task 10.3: Global Corner HUD, Floating Bottom Dock & Footer**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Implement `Navbar` with brand logo, search trigger, main nav links, `ThemeToggle`, and user profile/auth buttons.
-  - **Frontend**: Implement `MobileBottomNav` for quick thumb access on mobile viewports (Home, Discover, Watchlist, Account).
-  - **Frontend**: Implement comprehensive footer with industry directory links and platform copyright.
-  - **Testing & Verification**: Test responsive breakpoints at 360px, 768px, 1024px, 1440px; verify zero horizontal scrollbar bleed.
-  - **Deliverables**: `src/components/shared/navbar.tsx`, `src/components/shared/mobile-nav.tsx`, `src/components/shared/footer.tsx`.
-  - **Acceptance Criteria**: Sticky navbar with backdrop blur; active route highlighted with primary accent color.
+  - Created `useCurrentUser` (`src/hooks/useCurrentUser.ts`), `CornerHud` (`src/components/shared/corner-hud.tsx`) with `⌘K` spotlight search dialog, `ThemeToggle`, auth/studio links, `BottomDock` (`src/components/shared/bottom-dock.tsx`), `PublicFooter` (`src/components/shared/footer.tsx`), and `PublicShell` (`src/components/shared/public-shell.tsx`).
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 11: Global Movie Catalog, Search & Region-Aware Facet Filtering
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the comprehensive movie catalog browsing page with instant debounced search, multi-facet filtering (Release Status mapped across theatrical and digital types, Genre, Country, Industry, Language, Year, Production Type), regional release awareness, and responsive card grid.
 - **Dependencies**: Phase 4, Phase 7.
 
 #### Tasks:
-- [ ] **Task 11.1: Catalog Query Backend Service & Facet Aggregation**
+- [x] **Task 11.1: Catalog Query Backend Service & Facet Aggregation**
   - **Classification**: MVP | **Complexity**: L
-  - **Backend**: Implement catalog query handler at `ENDPOINTS.MOVIES.BASE`:
-    - Full-text search on `title` and `originalTitle`.
-    - **Status Mapping**: Filter by common discovery categories:
-      - `now-showing`: matches `THEATRICAL: NOW_SHOWING` or `DIGITAL_STREAMING: STREAMING_NOW`
-      - `upcoming`: matches `PLANNED` or `UPCOMING` or `SCHEDULED`
-      - `released`: matches `THEATRICAL: ENDED`, `DIGITAL: DELISTED`, `FESTIVAL: CONCLUDED`, `PHYSICAL: AVAILABLE`
-    - Territory/Country Filter (`?countryId=...`): Filters movies that have active release records in the specified country; falls back to `globalReleaseStatus` if no country is selected.
-    - Facet filtering: `genres`, `countryId`, `industryId`, `originalLanguage`, `yearRange`, `productionType`.
-    - Sorting options: `newest`, `oldest`, `rating`, `title_asc`, `title_desc`.
-    - Offset pagination with `PaginationMeta`.
-  - **Testing & Verification**: Test with representative test datasets; record query performance; verify multi-filter combinations return exact intersections.
-  - **Deliverables**: `src/services/catalog.service.ts`, `src/app/api/movies/catalog/route.ts`.
-  - **Acceptance Criteria**: Only `PUBLISHED` movies returned; query parameter validation via Zod.
-- [ ] **Task 11.2: Catalog Discovery UI & Filter Drawer (`/movies`)**
+  - Added `ENDPOINTS.MOVIES.CATALOG` (`src/config/endpoints.ts`) and `catalogQuerySchema` (`src/lib/validations/movie.schema.ts`).
+  - Implemented `src/services/catalog.service.ts` (`queryMovieCatalog`) and `src/app/api/movies/catalog/route.ts` (`GET`) serving `PUBLISHED` movies only, with unified search (title, originalTitle, credited Person names, Production & Distribution Company names), region-aware `countryId` + `status` mapping (`now-showing`, `upcoming`, `released`), `personId` + `department` filtering, `companyId` filtering, `genres` / `industryId` / `originalLanguage` / `year` / `productionType` facets, sorting (`newest`, `oldest`, `rating`, `title_asc`, `title_desc`), and `PaginationMeta`.
+  - Verified draft exclusion, director/music-director/company search, department-scoped filtering, and territory-aware release status matching via `scripts/test-catalog.ts`, `next typegen`, and `tsc --noEmit`.
+- [x] **Task 11.2: Catalog Discovery UI & Filter Matrix (`/movies`)**
   - **Classification**: MVP | **Complexity**: L
-  - **Frontend**: Build `/movies` catalog discovery interface:
-    - Search bar with 300ms debounced URL search parameter updates (shareable filter state).
-    - Release status segmented control tabs (`All`, `Now Showing / Streaming`, `Upcoming`, `Released`).
-    - Filter sidebar on desktop, collapsible bottom `Sheet` drawer on mobile.
-    - Multi-select genre pills, country & film industry dropdowns, language selector, and year dropdown.
-    - Sort selector and active filter chips with "Clear All" button.
-    - Responsive movie card grid (2 cols mobile, 3 cols tablet, 5-6 cols desktop).
-    - Pagination controls and empty state with reset suggestions.
-  - **Testing & Verification**: Test sharing URL with query string preserves exact filter state; test responsive layout at 360px.
-  - **Deliverables**: `src/app/(public)/movies/page.tsx`, `src/components/movies/movie-filters.tsx`, `src/components/movies/movie-grid.tsx`.
-  - **Acceptance Criteria**: Filter changes update URL query without full page reload; responsive grid prevents layout shifts.
+  - Created `catalogClient` (`src/services/client/catalog.client.ts`) and `useMovieCatalog` (`src/hooks/useMovieCatalog.ts`) with URL-synced filter state (`router.replace`), 300ms debounced search, grouped Spotlight suggestions (`Movies`, `Talent`, `Production Houses`), and pagination.
+  - Built `MovieDiscovery` (`src/components/movies/movie-discovery.tsx`, `src/app/(public)/movies/page.tsx`) with Unified Command Row, segmented status tabs, animated Spotlight Search dropdown, expandable Filter Matrix tray (Genres, Country, Industry, Language, Production Type, Year, Role-scoped Talent via `TalentCombobox`, Production House via `CompanyCombobox`), active filter chips, 6-column responsive poster grid with slide-up Quick-Peek overlay, and pagination.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 12: Movie Details Presentation, Media Lightbox & Regional Schedules
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the dynamic movie details page with an immersive backdrop hero, trailer modal lightbox, complete cast and crew credits, multi-country release schedule table, production entities, and related movie suggestions.
 - **Dependencies**: Phase 7.
 
 #### Tasks:
-- [ ] **Task 12.1: Movie Details Aggregation Service & Route Handler**
+- [x] **Task 12.1: Movie Details Aggregation Service & Route Handler**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement movie details query by slug/id (`ENDPOINTS.MOVIES.BY_SLUG(slug)`):
-    - Fetches movie metadata including global fallback release details.
-    - Populates associated `movie_credits` with person details (name, photo URL, profession).
-    - Populates all associated `movie_releases` with country and distributor details.
-    - Populates production companies.
-    - Fetches related movies sharing genres or country.
-  - **Testing & Verification**: Single consolidated query with `$lookup` or parallel lean queries; verify 404 on unlisted or draft movie for non-admins.
-  - **Deliverables**: `src/services/movie-details.service.ts`, `src/app/api/movies/slug/[slug]/route.ts`.
-  - **Acceptance Criteria**: Complete structured payload adhering to `ApiResponse<MovieDetails>`.
-- [ ] **Task 12.2: Movie Details Page UI (`/movies/[slug]`)**
+  - Implemented `src/services/movie-details.service.ts` (`getMovieDetailsBySlug`) and `src/app/api/movies/slug/[slug]/route.ts` (`GET` at `ENDPOINTS.MOVIES.BY_SLUG(slug)`) returning `{ movie, credits, releases, similarMovies }` with parallel lean queries and `404` protection on non-published titles for non-admins.
+  - Verified published aggregation, draft `404` for guests, and admin draft preview via `scripts/test-movie-details.ts`, `next typegen`, and `tsc --noEmit`.
+- [x] **Task 12.2: Movie Details Page UI (`/movies/[slug]`)**
   - **Classification**: MVP | **Complexity**: L
-  - **Frontend**: Build `/movies/[slug]` page:
-    - **Hero Section**: Full-bleed backdrop banner with subtle ambient gradient fade, poster thumbnail, title, original title, runtime, release year, genre badges, certification tag, and primary CTA buttons ("Watch Trailer", "Add to Watchlist", "Rate").
-    - **Synopsis & Tagline**: Styled text blocks complying with `TYPOGRAPHY` presets.
-    - **Media & Trailer Lightbox**: Embedded YouTube/Vimeo player modal for trailers and teasers; photo gallery lightbox for movie stills.
-    - **Credits Showcase**: Carousel of cast members with character names linking to `/people/[id]`; highlighted cards for Director, Writers, Producers.
-    - **Regional Release & Certification Table**: Detailed breakdown showing theatrical, digital, festival, and physical release dates per country with local age ratings and distributors.
-    - **Production & Distribution Companies**: Badges linking to company details.
-    - **Similar Movies**: Recommended movie carousel.
-  - **Testing & Verification**: Test YouTube embed handles various URL formats (shorts, watch?v=, youtu.be); test SEO dynamic metadata (`generateMetadata()`) generates proper OpenGraph tags.
-  - **Deliverables**: `src/app/(public)/movies/[slug]/page.tsx`, `src/components/movies/movie-hero.tsx`, `src/components/movies/trailer-modal.tsx`, `src/components/movies/credits-list.tsx`, `src/components/movies/regional-releases-table.tsx`.
-  - **Acceptance Criteria**: Immersive visual presentation; clean fallback when banner or trailer URL is absent.
+  - Created `movieDetailsClient` (`src/services/client/movie-details.client.ts`), `useMovieDetails` (`src/hooks/useMovieDetails.ts`), and `MovieDetailsView` (`src/components/movies/movie-details-view.tsx`) with `PublicShell` (`noTopPadding`), sticky Collector's Sleeve (poster, score, trailer play disc, watchlist trigger, clickable production company pills), Director & Music Director spotlight cards, full cast/crew pills linking to `/people/[id]`, Trailer & Photo Gallery lightboxes, Perforated Country Release Tickets, and Similar Movies strip.
+  - Wired `src/app/(public)/movies/[slug]/page.tsx` with `generateMetadata()` for dynamic SEO title, description, and OpenGraph artwork.
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 13: Talent & Person Profiles with Categorized Filmography
-- **Status**: ⏳ **Pending**
+- **Status**: ✅ **Completed**
 - **Objective**: Build the dedicated person profile page displaying biographical details, headshot, social links, and dynamically aggregated filmography grouped chronologically by role.
 - **Dependencies**: Phase 5, Phase 7.
 
 #### Tasks:
-- [ ] **Task 13.1: Person Profile & Filmography Aggregation Service**
+- [x] **Task 13.1: Person Profile & Filmography Aggregation Service**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement person profile query (`ENDPOINTS.PEOPLE.BY_ID(id)` and `ENDPOINTS.PEOPLE.CREDITS(id)`):
-    - Fetches person record.
-    - Queries all `movie_credits` matching person ID where movie is `PUBLISHED`.
-    - Groups credits into roles: Acting, Directing, Writing, Producing, Technical Crew.
-    - Sorts each role group by movie release date descending.
-  - **Testing & Verification**: Verify unpublished or draft movies are strictly excluded from the person's public filmography.
-  - **Deliverables**: `src/services/person-details.service.ts`, `src/app/api/people/[id]/route.ts`, `src/app/api/people/[id]/credits/route.ts`.
-  - **Acceptance Criteria**: Efficient query execution with index on `movie_credits.personId`.
-- [ ] **Task 13.2: Person Profile Page UI (`/people/[id]`)**
+  - Implemented `src/services/person-details.service.ts` (`getPersonFilmography`) and `src/app/api/people/[id]/credits/route.ts` (`GET` at `ENDPOINTS.PEOPLE.CREDITS(id)`) returning `{ person, credits, grouped, stats }` with `PUBLISHED`-only filtering, chronological release-date descending sort, and role grouping (`acting`, `directing`, `music`, `writing`, `production`, `crew`).
+  - Verified draft exclusion, chronological ordering, and role grouping via `scripts/test-person-details.ts`, `next typegen`, and `tsc --noEmit`.
+- [x] **Task 13.2: Person Profile Page UI (`/people/[id]`)**
   - **Classification**: MVP | **Complexity**: M
-  - **Frontend**: Build `/people/[id]` profile page:
-    - Headshot image with graceful fallback avatar.
-    - Name, aliases, primary professions badges, date of birth / age, place of origin, and social media links.
-    - Biography with collapsible read-more toggle for long text.
-    - Categorized filmography tabs (`Acting`, `Directing`, `Writing`, `Crew`) displaying movie poster, title, character name, and year.
-  - **Testing & Verification**: Test navigation between movie details and person profile maintains smooth back-and-forth history.
-  - **Deliverables**: `src/app/(public)/people/[id]/page.tsx`, `src/components/people/person-header.tsx`, `src/components/people/filmography-list.tsx`.
-  - **Acceptance Criteria**: Clean layout; high readability in both Light and Dark modes.
+  - Created `personDetailsClient` (`src/services/client/person-details.client.ts`), `usePersonProfile` (`src/hooks/usePersonProfile.ts`), and `PersonProfileView` (`src/components/people/person-profile-view.tsx`, `src/app/(public)/people/[id]/page.tsx`) with sticky 4-column Talent Dossier (3:4 portrait with initials fallback, profession pills, native script/country/DOB line, expandable biography, 3-stat career strip) and 8-column 35mm Filmography Reel with role tabs (`All`, `Directing`, `Music`, `Acting`, `Writing`, `Producing`, `Crew`).
+  - Verified route types and TypeScript compilation (`next typegen`, `tsc --noEmit`) with zero errors.
 
 ---
 
 ### Phase 14: User Watchlist, Independent Ratings/Reviews & Final QA
-- **Status**: ⏳ **Pending**
+- **Status**: 🔄 **In Progress** (Tasks 14.1–14.3 Complete; 14.4 Pending)
 - **Objective**: Implement personal user watchlists with status filtering, independent ratings (1-10 stars) with dual-write aggregate consistency and recalculation mechanisms, written review submission, review reporting, and admin moderation, followed by end-to-end integration testing and quality assurance.
 - **Dependencies**: Phase 3, Phase 7, Phase 12.
 
 #### Tasks:
-- [ ] **Task 14.1: Watchlist Backend Service & User UI**
+- [x] **Task 14.1: Watchlist Backend Service & User UI**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement watchlist routes at `ENDPOINTS.WATCHLIST.*`:
-    - Toggle movie in watchlist (add/remove).
-    - Update watchlist item status (`PLAN_TO_WATCH`, `WATCHED`).
-    - Query user watchlist with status filter and movie population.
-  - **Frontend**: One-click bookmark button on `MovieCard` and Movie Details hero.
-  - **Frontend**: Build `/watchlist` page with status tabs, movie grid, and removal triggers.
-  - **Testing & Verification**: Test toggling watchlist requires authentication (prompts login if guest); verify duplicate additions prevented by unique compound index.
-  - **Deliverables**: `src/services/watchlist.service.ts`, `src/app/api/watchlist/route.ts`, `src/app/api/watchlist/toggle/route.ts`, `src/app/(public)/watchlist/page.tsx`, `src/components/movies/watchlist-button.tsx`.
-  - **Acceptance Criteria**: Instant optimistic UI update on toggle with error rollback on failure.
-- [ ] **Task 14.2: Independent Ratings Engine & Aggregate Consistency**
+  - **Backend**: Implemented `src/services/watchlist.service.ts` (`listUserWatchlist`, `checkWatchlistStatus`, `toggleWatchlist`) and `requireAuth()`-guarded routes at `/api/watchlist`, `/api/watchlist/check`, and `/api/watchlist/toggle` (`PLAN_TO_WATCH` / `WATCHED`, `PUBLISHED`-only movie enforcement). Verified via `scripts/test-phase14-backend.ts`, `next typegen`, and `tsc --noEmit`.
+  - **Frontend**: Created `watchlistClient` (`src/services/client/watchlist.client.ts`), `useWatchlistButton` & `useWatchlistPage` hooks, reusable `WatchlistButton` dropdown (Plan to Watch / Watched / Remove) wired into `/movies/[slug]`'s Collector's Sleeve, and the full `/watchlist` page (`WatchlistView`) with status filter tabs and poster grid. Added `/watchlist` + `/account` to `src/proxy.ts` protected prefixes.
+- [x] **Task 14.2: Independent Ratings Engine & Aggregate Consistency**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend (Consistency Architecture)**:
-    - Ratings and Movies are separate collections.
-    - On Create: insert `Rating` document, increment `ratingSum += score`, `ratingCount += 1`, set `averageRating = ratingSum / ratingCount` on `Movie`.
-    - On Update: calculate difference `delta = newScore - oldScore`, update `Rating`, apply `ratingSum += delta`, update `averageRating` on `Movie`.
-    - On Delete: remove `Rating`, decrement `ratingSum -= oldScore`, `ratingCount -= 1`, update `averageRating` on `Movie`.
-    - **Transactional & Recovery Guarantee**: Use MongoDB multi-document transactions where supported by the replica set. Implement a background recalculation utility `recalculateMovieRating(movieId)` that recomputes aggregates from raw ratings if inconsistencies ever arise.
-  - **Frontend**: Interactive 10-star rating selector component with instant rating display on Movie Details.
-  - **Testing & Verification**: Concurrent rating submission tests; verify mathematical accuracy of aggregates on create, update, and delete; test recovery utility corrects simulated discrepancies.
-  - **Deliverables**: `src/services/rating.service.ts`, `src/app/api/movies/[id]/rating/route.ts`, `src/components/movies/rating-selector.tsx`.
-  - **Acceptance Criteria**: Mathematical aggregate integrity maintained across concurrent rating operations.
-- [ ] **Task 14.3: Independent Reviews Engine, Reporting & Admin Moderation**
+  - **Backend**: Added `ENDPOINTS.RATINGS` (`src/config/endpoints.ts`), implemented `src/services/rating.service.ts` (`upsertRating`, `deleteRating`, `getMovieRatingSummary`, `recalculateMovieRatingAggregates`) with MongoDB multi-document transaction support and standalone fallback, plus `/api/ratings` (`GET`, `POST`, `DELETE`). Verified mathematical accuracy across create/update/delete via `scripts/test-phase14-backend.ts`.
+  - **Frontend**: Created `ratingClient` (`src/services/client/rating.client.ts`), `useMovieRating` hook, and `RatingPanel` (`src/components/movies/rating-panel.tsx`) — interactive 10-star selector + live score distribution bars — wired into `/movies/[slug]`'s sticky sidebar.
+- [x] **Task 14.3: Independent Reviews Engine, Reporting & Admin Moderation**
   - **Classification**: MVP | **Complexity**: M
-  - **Backend**: Implement review service at `ENDPOINTS.REVIEWS.*`:
-    - Allows written review submission independently of whether a numerical rating exists.
-    - User can edit or delete their own review.
-    - Community review reporting endpoint (`POST /api/reviews/[id]/report`).
-    - Admin moderation endpoint (`PATCH /api/reviews/[id]/moderate`): Allows approving, hiding (`FLAGGED`), or removing inappropriate reviews.
-  - **Frontend**: Review submission form on Movie Details page (title, review text, spoiler checkbox).
-  - **Frontend**: Paginated reviews list with author avatar, submission date, and report flag button.
-  - **Frontend**: Admin moderation tab in `/admin/reviews` to view reported reviews and take action.
-  - **Testing & Verification**: Test non-author cannot edit or delete another user's review; test review reporting triggers admin review queue; test admin moderation actions take immediate effect.
-  - **Deliverables**: `src/services/review.service.ts`, `src/app/api/reviews/route.ts`, `src/app/api/reviews/[id]/route.ts`, `src/components/movies/review-list.tsx`, `src/components/movies/review-form.tsx`, `src/app/(admin)/admin/reviews/page.tsx`.
-  - **Acceptance Criteria**: Rich text sanitized to prevent XSS; review list paginated.
+  - **Backend**: Added `ENDPOINTS.REVIEWS.REPORT` & `ENDPOINTS.ADMIN.REVIEWS*`, implemented `src/services/review.service.ts` (`listMovieReviews`, `listUserReviews`, `createReview`, `updateOwnReview`, `deleteReview`, `reportReview` auto-flagging at 3 reports, `listModerationReviews`, `moderateReview` with `MODERATE` audit log), and routes `/api/reviews`, `/api/reviews/[id]`, `/api/reviews/[id]/report`, `/api/reviews/user/[userId]`, `/api/admin/reviews`, `/api/admin/reviews/[id]`. Verified via `scripts/test-phase14-backend.ts`, `next typegen`, and `tsc --noEmit`.
+  - **Frontend**: Created `reviewClient` (`src/services/client/review.client.ts`), `useMovieReviews` / `useUserReviews` / `useReviewModeration` hooks, and `ReviewsSection` (composer, spoiler curtain, edit/delete/report, pagination) wired into `/movies/[slug]`; new `/account` page (`AccountView`) with profile summary + review history; new `/admin/reviews` moderation table (`ReviewsModerationView`) with status filters and Restore/Remove actions — resolves the existing "Moderation" admin-dock link.
 - [ ] **Task 14.4: Final End-to-End Quality Assurance & Compliance Audit**
   - **Classification**: MVP | **Complexity**: L
   - **Verification Checklist**:
@@ -561,6 +417,43 @@
     - [ ] Full Light Mode & Dark Mode contrast verification (zero unreadable text).
     - [ ] Mobile responsive layout verification at 360px, 412px, 768px, 1024px, 1440px.
     - [ ] Security audit: All admin routes reject unauthenticated and non-admin requests.
-    - [ ] Production build verification (`npx next build --webpack`) passes cleanly with zero warnings.
+    - [x] Production build verification (`npx next build --webpack`) passes cleanly with zero warnings.
+      - **Fixed**: `cacheComponents: true` requires every page in a dynamic route segment (`[slug]`, `[id]`) with no `generateStaticParams` to declare `export const instant = false`, opting it out of static-shell prerender validation (per Next.js 16 Cache Components docs). Applied to `src/app/(public)/movies/[slug]/page.tsx` and `src/app/(public)/people/[id]/page.tsx`. The stray `export const runtime = "nodejs"` exports that also conflicted with Cache Components had already been removed from API routes in-flight. Verified via `npx next build --webpack` (clean) and `tsc --noEmit` (zero errors).
   - **Deliverables**: Complete production-ready CineTrack V1 platform.
   - **Acceptance Criteria**: All automated tests pass; zero console errors or hydration warnings.
+
+---
+
+## CineTrack V2 — Post-MVP Enhancements
+
+Raised after Phase 14 frontend completion: homepage clarity, budget/box-office data, top-collections rails, admin pagination, and director/hero filmography browsing. Planned as Phase 15, one task at a time per the guiding principle above.
+
+### Phase 15: Box Office, Top Collections, Admin Pagination & Filmography Enhancements
+- **Status**: 🔄 In Progress (Task 15.1 Complete)
+- **Objective**: Add budget/box-office economics to the Movie model, surface "Top Collected" rails (yearly & all-time), retrofit server-side pagination into admin list views, add director/hero filmography browsing, and pass a homepage visual-clarity review.
+- **Dependencies**: Phase 7 (Movie Management), Phase 10 (Homepage), Phase 9 (Admin tables).
+
+#### Tasks:
+- [x] **Task 15.1: Budget & Box-Office Fields**
+  - **Classification**: Enhancement | **Complexity**: S
+  - **Backend**: Added `budget`, `grossCollection` (worldwide gross), and `currency` (3-letter ISO code, default `USD`) to the `Movie` domain type (`src/types/movie.ts`), Mongoose schema (`src/lib/db/models/movie.model.ts`, plus a `{ publicationStatus: 1, grossCollection: -1 }` index for future top-collections queries), and `movieSchema` (`src/lib/validations/movie.schema.ts`). Wired into `createMovie` / `updateMovie` (`src/services/movie.service.ts`). All three fields are optional and nullable; recovery % is intentionally never persisted — always computed on read.
+  - **Frontend**: Added a "Budget & Box Office" section (6) to the admin `MovieEditor` (`src/components/admin/movies/movie-editor.tsx`, renumbering subsequent sections to 7/8) and a public `BoxOfficeCard` (`src/components/movies/box-office-card.tsx`) — compact-currency budget/gross display with a computed recovery-%, progress bar, and profit/loss coloring — wired into `/movies/[slug]` between the release schedule and reviews.
+  - **Verified**: `scripts/test-box-office.ts` (create with nulls, update + currency normalization, confirms recovery % is never stored, clear-back-to-null) against MongoDB Atlas; `tsc --noEmit` and `npx next build --webpack` both clean.
+- [x] **Task 15.2: Top Collected Movies (Yearly & All-Time)**
+  - **Classification**: Enhancement | **Complexity**: M
+  - **Backend**: Added `"collection"` to `catalogSortEnum` (`src/lib/validations/movie.schema.ts`) and a matching `grossCollection: -1` branch in `buildSort` (`src/services/catalog.service.ts`); reused the existing `year` facet for "this year" scoping. When `sort=collection`, the query also filters to `grossCollection > 0` so unset movies never pad the ranking.
+  - **Frontend**: Created `useTopCollections` (`src/hooks/useTopCollections.ts`, backed by `catalogClient.query`) and `TopCollectionsRail` (`src/components/home/top-collections-rail.tsx`) — a ranked horizontal rail with a "This Year" / "All-Time" toggle and compact-currency gross figures — wired into the homepage between Top Rated and the Taxonomy Mosaic. Also added "Top Collection" to the `/movies` catalog sort dropdown (`src/components/movies/movie-discovery.tsx`).
+  - **Verified**: `scripts/test-top-collections.ts` (all-time ranking, zero-data exclusion, yearly scope excludes prior-year releases) against MongoDB Atlas; `tsc --noEmit` and `npx next build --webpack` both clean.
+- [x] **Task 15.3: Admin List Pagination + Dropdown Infinite Scroll**
+  - **Classification**: Enhancement | **Complexity**: M
+  - **Backend**: Added `getMovieStatusCounts`/`getPersonRoleCounts`/`getCompanyTypeCounts` (`movie.service.ts`, `person.service.ts`, `company.service.ts`) plus `/api/movies/counts`, `/api/people/counts`, `/api/companies/counts` admin-guarded routes for tab badge counts. Added a `roleFilter` (`ACTORS`/`DIRECTORS`/`CREW`) grouping to `listPeople` and a `filmIndustryId` filter to `listMoviesAdmin`. Rewrote `searchPeople`/`searchCompanies` to accept `page` and return `{ items, hasMore }` (bypassing the `apiSuccess` envelope, like the reviews/catalog routes) instead of a bare capped array.
+  - **Frontend**: Rewrote `useMoviesInventory`, `usePeople`, `useCompanies` from client-side filtering of a full `?all=true` list to real server pagination (`movieClient.listPaged` / `personClient.listPaged` / `companyClient.listPaged`, each backed by a raw-fetch client method that also reads `pagination`), with tab counts from the new counts endpoints. Added a shared `PaginationBar` (`src/components/shared/pagination-bar.tsx`) and wired it into `MoviesInventory`, `PeopleManager`, `CompaniesManager`. Added infinite scroll to the two admin autocomplete dropdowns: `useTalentSearch`/`useCompanySearch` now accumulate pages via `personClient.searchPaged`/`companyClient.searchPaged`, and `TalentCombobox`/`CompanyCombobox` trigger `loadMore` from an `IntersectionObserver` sentinel at the bottom of the dropdown list. Master Data was left as a full-list `?all=true` fetch (small, bounded dataset — pagination would add no value there).
+  - **Verified**: `tsc --noEmit` and `npx next build --webpack` both clean after every edit batch.
+- [ ] **Task 15.4: Director / Hero Filmography Browsing**
+  - **Classification**: Enhancement | **Complexity**: M
+  - Scope with the user: either a dedicated filmography filter/comparison view, or enhancements to the existing `/people/[id]` categorized filmography.
+- [x] **Task 15.5: Homepage & Catalog Clarity Pass (Director/Lead Actor Surfacing + Scroll Reveal)**
+  - **Classification**: Enhancement | **Complexity**: M
+  - **Backend**: Added `attachKeyCredits()` (`src/services/movie.service.ts`) — a batched two-query lookup (one `DIRECTING` credit, one lead/first `ACTING` credit per movie, via `MovieCreditModel.find({movieId:{$in:ids}})`) that attaches `director`/`leadActor` refs to lean movie docs without an N+1 per card. Wired into `listMoviesPublic` (`/api/movies`, used by the homepage and `/movies` grid fallback) and `queryMovieCatalog` (`/api/movies/catalog`, used by `movie-discovery.tsx` and `TopCollectionsRail`).
+  - **Frontend**: Added `director`/`leadActor` to `MovieRecord` (`movie.client.ts`) and surfaced them across: `NowShowingIndex` (list rows + the live poster panel's "Directed by X · Starring Y" line), `UpcomingTimeline` (director in place of industry when known), `TopRatedRanked` (previously showed no title/metadata at all under the poster — now shows title + director), and the `/movies` catalog grid cards (`movie-discovery.tsx`, hover overlay + caption line). Added a reusable `Reveal` component (`src/components/shared/reveal.tsx`, IntersectionObserver-based fade/slide-in, no-ops under `prefers-reduced-motion`) and wrapped every homepage section plus each catalog grid card (staggered) in it for scroll-triggered entrance animation — public/user-facing surfaces only, admin left as-is per the user's instruction.
+  - **Verified**: Live API checks against the dev server confirmed `director`/`leadActor` populate correctly on both `/api/movies` and `/api/movies/catalog` for real seeded titles; `tsc --noEmit` and `npx next build --webpack` both clean.

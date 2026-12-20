@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 import type {
+  BoxOfficeVerdict,
   PublicationStatus,
   GlobalReleaseStatus,
   ProductionType,
@@ -29,14 +30,21 @@ export interface IMovieDocument extends Document {
   teaserUrl?: string | null;
 
   // Global Fallback & Primary Release Info
-  primaryReleaseDate: Date;
+  primaryReleaseDate?: Date | null;
   globalReleaseStatus: GlobalReleaseStatus;
   publicationStatus: PublicationStatus;
+  festivalBucketId?: Types.ObjectId | null;
 
   // Atomic Rating Aggregates
   ratingSum: number;
   ratingCount: number;
   averageRating: number;
+
+  // Budget & Box Office (optional; recovery % is computed, never stored)
+  budget?: number | null;
+  grossCollection?: number | null;
+  currency?: string | null;
+  boxOfficeVerdict?: BoxOfficeVerdict | null;
 
   // SEO
   seoTitle?: string | null;
@@ -113,7 +121,7 @@ const MovieSchema = new Schema<IMovieDocument>(
     trailerUrl: { type: String, default: null },
     teaserUrl: { type: String, default: null },
 
-    primaryReleaseDate: { type: Date, required: true },
+    primaryReleaseDate: { type: Date, default: null },
     globalReleaseStatus: {
       type: String,
       enum: [
@@ -133,10 +141,24 @@ const MovieSchema = new Schema<IMovieDocument>(
       default: "DRAFT",
       required: true,
     },
+    festivalBucketId: {
+      type: Schema.Types.ObjectId,
+      ref: "ReleaseBucket",
+      default: null,
+    },
 
     ratingSum: { type: Number, default: 0, min: 0 },
     ratingCount: { type: Number, default: 0, min: 0 },
     averageRating: { type: Number, default: 0, min: 0, max: 10 },
+
+    budget: { type: Number, default: null, min: 0 },
+    grossCollection: { type: Number, default: null, min: 0 },
+    currency: { type: String, default: "USD", uppercase: true, maxlength: 3 },
+    boxOfficeVerdict: {
+      type: String,
+      enum: ["BLOCKBUSTER", "SUPER_HIT", "HIT", "AVERAGE", "FLOP"],
+      default: null,
+    },
 
     seoTitle: { type: String, default: null, maxlength: 100 },
     seoDescription: { type: String, default: null, maxlength: 200 },
@@ -156,6 +178,15 @@ MovieSchema.index({
 MovieSchema.index({ averageRating: -1, ratingCount: -1 });
 MovieSchema.index({ genreIds: 1, publicationStatus: 1 });
 MovieSchema.index({ originCountryId: 1, publicationStatus: 1 });
+MovieSchema.index({ publicationStatus: 1, grossCollection: -1 });
+
+if (
+  mongoose.models.Movie &&
+  (!mongoose.models.Movie.schema.path("boxOfficeVerdict") ||
+    !mongoose.models.Movie.schema.path("festivalBucketId"))
+) {
+  mongoose.deleteModel("Movie");
+}
 
 export const MovieModel: Model<IMovieDocument> =
   mongoose.models.Movie || mongoose.model<IMovieDocument>("Movie", MovieSchema);

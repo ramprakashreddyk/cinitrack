@@ -42,6 +42,21 @@ This document establishes the mandatory architectural principles, patterns, and 
   - Feedback: `Badge`, `Skeleton`, `Toast / Sonner`, `Alert`
   - Navigation & Menus: `DropdownMenu`, `Tabs`, `Pagination`, `Breadcrumb`
 
+### 1.5 No Direct `fetch()` Calls in UI Components
+- ❌ **STRICTLY FORBIDDEN**: Calling `fetch(...)` directly inside `.tsx` UI components or pages.
+- ✅ **MANDATORY**: All client-side network communication must go through:
+  1. `src/lib/http/client.ts` (`apiRequest<T>`)
+  2. `src/services/client/*.client.ts` (typed domain client services)
+  3. `src/hooks/*.ts` (custom React hooks managing loading, error, state, and toast feedback)
+- Avoid redundant parallel `Promise.all` client API calls when a single aggregated endpoint (e.g., `ENDPOINTS.MASTER_DATA.ALL`) can serve the view in one request.
+
+### 1.6 No Hardcoded Frontend Route Strings Anywhere
+- ❌ **STRICTLY FORBIDDEN**: Hardcoding route paths such as `href="/login"`, `router.push("/admin")`, or `redirect("/movies")`.
+- ✅ **MANDATORY**: All page paths and dynamic route builders must be imported from `@/config/routes` (`ROUTES.PUBLIC.*`, `ROUTES.AUTH.*`, `ROUTES.ADMIN.*`).
+
+### 1.7 Mandatory Error Boundaries, 404 Pages & Toast Feedback
+- ✅ **MANDATORY**: Every route group must be protected by `error.tsx` and `not-found.tsx` boundaries, and every user/admin mutation must surface clear feedback via `<Toaster />` (`toast.success`, `toast.error`).
+
 ---
 
 ## 2. Directory & Folder Architecture
