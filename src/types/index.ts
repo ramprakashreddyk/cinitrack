@@ -12,6 +12,7 @@ export * from "./company";
 export * from "./movie";
 export * from "./movie-release";
 export * from "./movie-credit";
+export * from "./movie-announcement";
 export * from "./banner";
 export * from "./rating";
 export * from "./review";

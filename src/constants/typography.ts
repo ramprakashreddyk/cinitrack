@@ -7,11 +7,11 @@
 
 export const TYPOGRAPHY = {
   // Page & Hero Headings
-  hero: "text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl",
-  h1: "text-3xl font-extrabold tracking-tight sm:text-4xl",
-  h2: "text-2xl font-bold tracking-tight sm:text-3xl",
-  h3: "text-xl font-semibold tracking-tight sm:text-2xl",
-  h4: "text-lg font-semibold tracking-tight",
+  hero: "font-display text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl",
+  h1: "font-display text-3xl font-extrabold tracking-tight sm:text-4xl",
+  h2: "font-display text-2xl font-bold tracking-tight sm:text-3xl",
+  h3: "font-display text-xl font-semibold tracking-tight sm:text-2xl",
+  h4: "font-display text-lg font-semibold tracking-tight",
 
   // Subtitles & Leads
   lead: "text-lg text-muted-foreground font-normal leading-relaxed sm:text-xl",

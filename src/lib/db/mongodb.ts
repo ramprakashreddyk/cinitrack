@@ -1,18 +1,19 @@
 import mongoose from "mongoose";
 import dns from "dns";
 
-/**
- * Configure reliable DNS resolution for MongoDB Atlas SRV records
- * Resolves querySrv ECONNREFUSED issues on Windows and restrictive ISP DNS
- */
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-  if (typeof dns.setDefaultResultOrder === "function") {
-    dns.setDefaultResultOrder("ipv4first");
+function configureReliableDns() {
+  try {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+    dns.promises.setServers(["8.8.8.8", "1.1.1.1"]);
+    if (typeof dns.setDefaultResultOrder === "function") {
+      dns.setDefaultResultOrder("ipv4first");
+    }
+  } catch {
+    // Fall back to system default DNS if setServers is unavailable
   }
-} catch {
-  // Fall back to system default DNS if setServers is unavailable
 }
+
+configureReliableDns();
 
 /**
  * CineTrack MongoDB Connection Singleton
@@ -55,6 +56,7 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
+    configureReliableDns();
     const opts: mongoose.ConnectOptions = {
       bufferCommands: false,
       maxPoolSize: 10,

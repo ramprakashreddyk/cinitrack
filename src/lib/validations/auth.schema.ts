@@ -62,6 +62,16 @@ export const resetPasswordSchema = z
     path: ["confirmNewPassword"],
   });
 
+export const userRoleUpdateSchema = z.object({
+  role: z.enum(["USER", "ADMIN", "SUPER_ADMIN"]),
+});
+
+export const userStatusUpdateSchema = z.object({
+  status: z.enum(["ACTIVE", "SUSPENDED"]),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type UserRoleUpdateInput = z.infer<typeof userRoleUpdateSchema>;
+export type UserStatusUpdateInput = z.infer<typeof userStatusUpdateSchema>;
