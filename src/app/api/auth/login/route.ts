@@ -4,7 +4,6 @@ import { setSessionCookie } from "@/lib/auth/session";
 import { checkRateLimit, getClientIp } from "@/lib/auth/rate-limit";
 import { apiSuccess, apiError, apiValidationError } from "@/lib/api-response";
 
-export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
