@@ -26,7 +26,7 @@ async function seedSuperAdmin() {
 
   const explicitPassword =
     getArgValue("password") || process.env.SUPER_ADMIN_PASSWORD;
-  const password = explicitPassword || "CineTrackAdmin@2026";
+  const password = explicitPassword || "Demo@1234";
   const name = getArgValue("name") || "Super Admin";
 
   console.log(`Connecting to MongoDB Atlas (cinetrack)...`);
