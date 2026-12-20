@@ -19,14 +19,14 @@ async function seedSuperAdmin() {
   const email = (
     getArgValue("email") ||
     process.env.SUPER_ADMIN_EMAIL ||
-    "admin@cinetrack.com"
+    "ram@gmail.com"
   )
     .trim()
     .toLowerCase();
 
   const explicitPassword =
     getArgValue("password") || process.env.SUPER_ADMIN_PASSWORD;
-  const password = explicitPassword || "Demo@1234";
+  const password = explicitPassword || "Demo@12345";
   const name = getArgValue("name") || "Super Admin";
 
   console.log(`Connecting to MongoDB Atlas (cinetrack)...`);
