@@ -1,58 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
-import { ROUTES } from "@/config/routes";
+import { SESSION_COOKIE_NAME, isValidSessionToken } from "@/lib/auth-token";
 
-const PROTECTED_USER_PREFIXES = [ROUTES.PUBLIC.WATCHLIST, ROUTES.PUBLIC.ACCOUNT];
-const AUTH_PAGES = [
-  ROUTES.AUTH.LOGIN,
-  ROUTES.AUTH.REGISTER,
-  ROUTES.AUTH.FORGOT_PASSWORD,
-];
+const PROTECTED_PREFIXES = ["/movies/add", "/movies/edit", "/people", "/production-houses"];
 
-/**
- * Next.js 16 Proxy Convention
- *
- * Performs preliminary route-level redirects only.
- * Authoritative authentication, account status, and role verification
- * are enforced inside every protected Server Action and Route Handler via guards.ts.
- */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = token ? await verifySessionToken(token) : null;
 
-  const isAdminRoute = pathname.startsWith(ROUTES.ADMIN.DASHBOARD);
-  const isProtectedUserRoute = PROTECTED_USER_PREFIXES.some((prefix) =>
+  const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-  const isAuthPage = AUTH_PAGES.some((route) => pathname.startsWith(route));
+  if (!isProtected) {
+    return NextResponse.next();
+  }
 
-  // Redirect unauthenticated visitors away from protected pages
-  if ((isAdminRoute || isProtectedUserRoute) && !session) {
-    const loginUrl = new URL(
-      ROUTES.AUTH.LOGIN_WITH_RETURN(pathname),
-      request.url
-    );
+  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const authed = await isValidSessionToken(token);
+
+  if (!authed) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  // Redirect standard USER accounts away from /admin pages
-  if (
-    isAdminRoute &&
-    session &&
-    session.role !== "ADMIN" &&
-    session.role !== "SUPER_ADMIN"
-  ) {
-    return NextResponse.redirect(new URL(ROUTES.PUBLIC.HOME, request.url));
-  }
-
-  // Redirect already-authenticated users away from login/register pages
-  if (isAuthPage && session && session.status === "ACTIVE") {
-    const destination =
-      session.role === "ADMIN" || session.role === "SUPER_ADMIN"
-        ? ROUTES.ADMIN.MASTER_DATA
-        : ROUTES.PUBLIC.HOME;
-    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   return NextResponse.next();
@@ -60,11 +27,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/watchlist/:path*",
-    "/account/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
+    "/movies/add",
+    "/movies/edit/:path*",
+    "/people",
+    "/production-houses",
   ],
 };

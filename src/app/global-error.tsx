@@ -1,8 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { TYPOGRAPHY } from "@/constants/typography";
-
 export default function GlobalError({
   reset,
 }: {
@@ -11,15 +8,18 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen flex items-center justify-center bg-background text-foreground p-6 antialiased">
-        <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm space-y-4">
-          <h1 className={TYPOGRAPHY.h3}>Application Error</h1>
-          <p className={TYPOGRAPHY.bodySm}>
+      <body className="flex min-h-screen items-center justify-center p-6 antialiased">
+        <div className="w-full max-w-sm space-y-4 text-center">
+          <h1 className="text-xl font-bold">Application error</h1>
+          <p className="text-sm text-neutral-500">
             A critical error occurred. Please reload to recover.
           </p>
-          <Button onClick={reset} className="rounded-full px-6">
-            Reload Application
-          </Button>
+          <button
+            onClick={reset}
+            className="rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white active:bg-neutral-800"
+          >
+            Reload
+          </button>
         </div>
       </body>
     </html>

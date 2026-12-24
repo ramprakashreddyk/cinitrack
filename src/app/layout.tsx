@@ -1,57 +1,27 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import { Toaster } from "@/components/ui/toaster";
+import { isLoggedIn } from "@/lib/session";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "CineTrack — Global Movie Discovery & Management Platform",
-  description:
-    "Discover movies from all countries, languages, and cinema industries.",
+  title: "Box Office — Weekly Movie Collection Tracker",
+  description: "Track weekly movie releases and box office collections.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const loggedIn = await isLoggedIn();
+
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}
-    >
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Toaster />
+    <html lang="en">
+      <body className="min-h-screen bg-neutral-100 text-neutral-900 antialiased">
+        <SiteHeader loggedIn={loggedIn} />
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           {children}
-        </ThemeProvider>
+        </main>
       </body>
     </html>
   );
