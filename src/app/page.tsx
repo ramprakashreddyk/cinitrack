@@ -3,6 +3,7 @@ import { getAllMovies } from "@/lib/movies";
 import { isLoggedIn } from "@/lib/session";
 import { startOfWeek, addDays } from "@/lib/dates";
 import { MovieCard } from "@/components/movie-card";
+import { Button } from "@/components/ui/button";
 
 export default async function HomePage() {
   const [movies, loggedIn] = await Promise.all([getAllMovies(), isLoggedIn()]);
@@ -33,17 +34,20 @@ export default async function HomePage() {
           </p>
         </div>
         {loggedIn && (
-          <Link
-            href="/movies/add"
-            className="shrink-0 rounded-full bg-neutral-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-700 sm:text-sm"
+          <Button
+            asChild
+            className="shrink-0 rounded-full bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
           >
-            + Add movie
-          </Link>
+            <Link href="/movies/add">+ Add movie</Link>
+          </Button>
         )}
       </div>
 
       <section>
-        <h2 className="mb-4 text-xl font-bold sm:text-2xl">Now Showing</h2>
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-bold sm:text-2xl">
+          <span className="h-5 w-1.5 rounded-full bg-linear-to-b from-indigo-500 to-violet-600" />
+          Now Showing
+        </h2>
         {nowShowing.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
             No releases logged for this week yet.
@@ -58,7 +62,10 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-bold sm:text-2xl">Upcoming</h2>
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-bold sm:text-2xl">
+          <span className="h-5 w-1.5 rounded-full bg-linear-to-b from-amber-400 to-amber-600" />
+          Upcoming
+        </h2>
         {upcoming.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
             No upcoming releases logged yet.
@@ -73,7 +80,10 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl font-bold sm:text-2xl">Already Released</h2>
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-bold sm:text-2xl">
+          <span className="h-5 w-1.5 rounded-full bg-linear-to-b from-emerald-400 to-emerald-600" />
+          Already Released
+        </h2>
         {alreadyReleased.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
             No past releases logged yet.

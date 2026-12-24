@@ -19,7 +19,7 @@ export default async function PeoplePage() {
         fieldLabel="Person name"
         items={people}
         addAction={addPersonAction}
-        deleteAction={(id) => deletePersonAction.bind(null, id)}
+        deleteAction={deletePersonAction}
       />
     </div>
   );

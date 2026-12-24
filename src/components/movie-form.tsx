@@ -1,13 +1,32 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import type { ActionState } from "@/app/actions";
+import { createPersonAction, createProductionHouseAction } from "@/app/actions";
 import type { Movie } from "@/lib/movies";
 import type { EntityItem } from "@/components/entity-manager";
 import { toDateInputValue } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const initialState: ActionState = {};
+const NONE = "__none__";
 
 function Field({
   label,
@@ -27,12 +46,12 @@ function Field({
   min?: string;
 }) {
   return (
-    <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-neutral-700">
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>
         {label}
         {required && <span className="text-red-500"> *</span>}
-      </label>
-      <input
+      </Label>
+      <Input
         id={name}
         name={name}
         type={type}
@@ -40,9 +59,68 @@ function Field({
         required={required}
         step={step}
         min={min}
-        className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base outline-none transition-colors focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900"
+        className="focus-visible:ring-indigo-500"
       />
     </div>
+  );
+}
+
+function AddEntityModal({
+  title,
+  fieldLabel,
+  action,
+  onClose,
+  onCreated,
+}: {
+  title: string;
+  fieldLabel: string;
+  action: (state: ActionState, formData: FormData) => Promise<ActionState>;
+  onClose: () => void;
+  onCreated: (item: EntityItem) => void;
+}) {
+  const [state, formAction, pending] = useActionState(action, initialState);
+
+  useEffect(() => {
+    if (state.created) {
+      onCreated(state.created);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.created]);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <form action={formAction} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="modal-name">{fieldLabel}</Label>
+            <Input
+              id="modal-name"
+              name="name"
+              required
+              autoFocus
+              autoComplete="off"
+              className="focus-visible:ring-indigo-500"
+            />
+          </div>
+          {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={pending}
+              className="bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
+            >
+              {pending ? "Adding…" : "Add"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -50,46 +128,49 @@ function SelectField({
   label,
   name,
   options,
-  defaultValue,
-  manageHref,
+  value,
+  onChange,
+  onAddNew,
 }: {
   label: string;
   name: string;
   options: EntityItem[];
-  defaultValue?: string | null;
-  manageHref: string;
+  value: string;
+  onChange: (value: string) => void;
+  onAddNew: () => void;
 }) {
   return (
-    <div>
-      <div className="mb-1 flex items-center justify-between">
-        <label htmlFor={name} className="block text-sm font-medium text-neutral-700">
-          {label}
-        </label>
-        <Link
-          href={manageHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline"
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <Label htmlFor={name}>{label}</Label>
+        <Button
+          type="button"
+          variant="link"
+          onClick={onAddNew}
+          className="h-auto p-0 text-xs text-indigo-600 hover:text-indigo-800"
         >
           + New
-        </Link>
+        </Button>
       </div>
-      <select
-        id={name}
-        name={name}
-        defaultValue={defaultValue ?? ""}
-        className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base outline-none transition-colors focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900"
-      >
-        <option value="">— None —</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </select>
+      <input type="hidden" name={name} value={value} />
+      <Select value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)}>
+        <SelectTrigger id={name} className="focus:ring-indigo-500">
+          <SelectValue placeholder="— None —" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NONE}>— None —</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option.id} value={option.id}>
+              {option.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
+
+type ActiveModal = "actor" | "actress" | "director" | "productionHouse" | null;
 
 export function MovieForm({
   action,
@@ -106,66 +187,133 @@ export function MovieForm({
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
+  const [peopleList, setPeopleList] = useState(people);
+  const [productionHouseList, setProductionHouseList] = useState(productionHouses);
+
+  const [actorId, setActorId] = useState(movie?.actorId ?? "");
+  const [actressId, setActressId] = useState(movie?.actressId ?? "");
+  const [directorId, setDirectorId] = useState(movie?.directorId ?? "");
+  const [productionHouseId, setProductionHouseId] = useState(movie?.productionHouseId ?? "");
+
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+
+  function handlePersonCreated(item: EntityItem, setter: (id: string) => void) {
+    setPeopleList((previous) => [...previous, item].sort((a, b) => a.name.localeCompare(b.name)));
+    setter(item.id);
+    setActiveModal(null);
+  }
+
+  function handleProductionHouseCreated(item: EntityItem) {
+    setProductionHouseList((previous) =>
+      [...previous, item].sort((a, b) => a.name.localeCompare(b.name))
+    );
+    setProductionHouseId(item.id);
+    setActiveModal(null);
+  }
+
   return (
-    <form action={formAction} className="space-y-4">
-      <Field label="Movie name" name="title" defaultValue={movie?.title} required />
-      <Field
-        label="Release date"
-        name="releaseDate"
-        type="date"
-        defaultValue={movie ? toDateInputValue(movie.releaseDate) : undefined}
-        required
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Actor"
-          name="actorId"
-          options={people}
-          defaultValue={movie?.actorId}
-          manageHref="/people"
+    <>
+      <form action={formAction} className="space-y-4">
+        <Field label="Movie name" name="title" defaultValue={movie?.title} required />
+        <Field
+          label="Release date"
+          name="releaseDate"
+          type="date"
+          defaultValue={movie ? toDateInputValue(movie.releaseDate) : undefined}
+          required
         />
-        <SelectField
-          label="Actress"
-          name="actressId"
-          options={people}
-          defaultValue={movie?.actressId}
-          manageHref="/people"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            label="Actor"
+            name="actorId"
+            options={peopleList}
+            value={actorId}
+            onChange={setActorId}
+            onAddNew={() => setActiveModal("actor")}
+          />
+          <SelectField
+            label="Actress"
+            name="actressId"
+            options={peopleList}
+            value={actressId}
+            onChange={setActressId}
+            onAddNew={() => setActiveModal("actress")}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            label="Director"
+            name="directorId"
+            options={peopleList}
+            value={directorId}
+            onChange={setDirectorId}
+            onAddNew={() => setActiveModal("director")}
+          />
+          <SelectField
+            label="Production house"
+            name="productionHouseId"
+            options={productionHouseList}
+            value={productionHouseId}
+            onChange={setProductionHouseId}
+            onAddNew={() => setActiveModal("productionHouse")}
+          />
+        </div>
+        <Field
+          label="Target (Cr)"
+          name="targetCollection"
+          type="number"
+          step="0.01"
+          min="0"
+          defaultValue={movie?.targetCollection?.toString()}
         />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Director"
-          name="directorId"
-          options={people}
-          defaultValue={movie?.directorId}
-          manageHref="/people"
-        />
-        <SelectField
-          label="Production house"
-          name="productionHouseId"
-          options={productionHouses}
-          defaultValue={movie?.productionHouseId}
-          manageHref="/production-houses"
-        />
-      </div>
-      <Field
-        label="Target (Cr)"
-        name="targetCollection"
-        type="number"
-        step="0.01"
-        min="0"
-        defaultValue={movie?.targetCollection?.toString()}
-      />
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-xl bg-neutral-900 px-4 py-3 text-base font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-60"
-      >
-        {pending ? "Saving…" : submitLabel}
-      </button>
-    </form>
+        <Button
+          type="submit"
+          disabled={pending}
+          className="w-full bg-linear-to-r from-indigo-600 to-violet-600 py-6 text-base shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
+        >
+          {pending ? "Saving…" : submitLabel}
+        </Button>
+      </form>
+
+      {activeModal === "actor" && (
+        <AddEntityModal
+          title="Add actor"
+          fieldLabel="Person name"
+          action={createPersonAction}
+          onClose={() => setActiveModal(null)}
+          onCreated={(item) => handlePersonCreated(item, setActorId)}
+        />
+      )}
+      {activeModal === "actress" && (
+        <AddEntityModal
+          title="Add actress"
+          fieldLabel="Person name"
+          action={createPersonAction}
+          onClose={() => setActiveModal(null)}
+          onCreated={(item) => handlePersonCreated(item, setActressId)}
+        />
+      )}
+      {activeModal === "director" && (
+        <AddEntityModal
+          title="Add director"
+          fieldLabel="Person name"
+          action={createPersonAction}
+          onClose={() => setActiveModal(null)}
+          onCreated={(item) => handlePersonCreated(item, setDirectorId)}
+        />
+      )}
+      {activeModal === "productionHouse" && (
+        <AddEntityModal
+          title="Add production house"
+          fieldLabel="Production house name"
+          action={createProductionHouseAction}
+          onClose={() => setActiveModal(null)}
+          onCreated={handleProductionHouseCreated}
+        />
+      )}
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { formatCrore } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
 
 export function CollectionBar({
   target,
@@ -30,22 +31,27 @@ export function CollectionBar({
       </div>
       {target != null && achieved != null && (
         <>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-200">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-200 shadow-inner">
             <div
-              className={`h-full rounded-full ${
-                percent != null && percent >= 100 ? "bg-emerald-500" : "bg-amber-500"
+              className={`h-full rounded-full bg-linear-to-r transition-all ${
+                percent != null && percent >= 100
+                  ? "from-emerald-400 to-emerald-600"
+                  : "from-amber-400 to-amber-600"
               }`}
               style={{ width: `${Math.min(percent ?? 0, 100)}%` }}
             />
           </div>
           {percent != null && (
-            <p
-              className={`text-xs font-medium ${
-                percent >= 100 ? "text-emerald-700" : "text-amber-700"
-              }`}
+            <Badge
+              variant="outline"
+              className={
+                percent >= 100
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-amber-200 bg-amber-50 text-amber-700"
+              }
             >
               {percent}% of target
-            </p>
+            </Badge>
           )}
         </>
       )}

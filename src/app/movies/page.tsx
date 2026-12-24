@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getAllMovies } from "@/lib/movies";
 import { isLoggedIn } from "@/lib/session";
 import { MovieCard } from "@/components/movie-card";
+import { Button } from "@/components/ui/button";
 
 export default async function MoviesPage() {
   const [movies, loggedIn] = await Promise.all([getAllMovies(), isLoggedIn()]);
@@ -15,12 +16,12 @@ export default async function MoviesPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold sm:text-2xl">All Movies</h1>
         {loggedIn && (
-          <Link
-            href="/movies/add"
-            className="rounded-full bg-neutral-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-700 sm:text-sm"
+          <Button
+            asChild
+            className="rounded-full bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
           >
-            + Add movie
-          </Link>
+            <Link href="/movies/add">+ Add movie</Link>
+          </Button>
         )}
       </div>
 

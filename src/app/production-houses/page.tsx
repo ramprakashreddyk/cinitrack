@@ -18,7 +18,7 @@ export default async function ProductionHousesPage() {
         fieldLabel="Production house name"
         items={productionHouses}
         addAction={addProductionHouseAction}
-        deleteAction={(id) => deleteProductionHouseAction.bind(null, id)}
+        deleteAction={deleteProductionHouseAction}
       />
     </div>
   );

@@ -10,6 +10,7 @@ import { login, logout, isLoggedIn, checkPassword } from "@/lib/session";
 
 export interface ActionState {
   error?: string;
+  created?: { id: string; name: string };
 }
 
 function parseOptionalNumber(value: FormDataEntryValue | null): number | null {
@@ -200,6 +201,32 @@ export async function addPersonAction(
   redirect("/people");
 }
 
+export async function createPersonAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  if (!(await isLoggedIn())) {
+    redirect("/login");
+  }
+
+  const name = readText(formData, "name");
+  if (!name) {
+    return { error: "Name is required." };
+  }
+
+  await connectToDatabase();
+  try {
+    const person = await PersonModel.create({ name });
+    revalidatePath("/people");
+    return { created: { id: person._id.toString(), name: person.name } };
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return { error: "This person already exists." };
+    }
+    throw error;
+  }
+}
+
 export async function deletePersonAction(
   id: string,
   _prevState: ActionState,
@@ -247,6 +274,32 @@ export async function addProductionHouseAction(
 
   revalidatePath("/production-houses");
   redirect("/production-houses");
+}
+
+export async function createProductionHouseAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  if (!(await isLoggedIn())) {
+    redirect("/login");
+  }
+
+  const name = readText(formData, "name");
+  if (!name) {
+    return { error: "Name is required." };
+  }
+
+  await connectToDatabase();
+  try {
+    const productionHouse = await ProductionHouseModel.create({ name });
+    revalidatePath("/production-houses");
+    return { created: { id: productionHouse._id.toString(), name: productionHouse.name } };
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return { error: "This production house already exists." };
+    }
+    throw error;
+  }
 }
 
 export async function deleteProductionHouseAction(
