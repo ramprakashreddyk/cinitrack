@@ -80,7 +80,7 @@ export function MovieCard({
       <div
         className={`h-1.5 w-full bg-linear-to-r opacity-85 transition-opacity group-hover:opacity-100 ${barTheme}`}
       />
-      <CardContent className="flex flex-1 flex-col p-5">
+      <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link

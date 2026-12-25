@@ -83,33 +83,41 @@ export function PaginationControls({
           </Button>
         )}
 
-        {pages.map((entry, idx) =>
-          entry === "ellipsis" ? (
-            <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-neutral-400">
-              …
-            </span>
-          ) : entry === page ? (
-            <Button
-              key={entry}
-              size="sm"
-              className="h-8 min-w-8 rounded-full bg-indigo-600 px-2.5 text-xs text-white hover:bg-indigo-600"
-            >
-              {entry}
-            </Button>
-          ) : (
-            <Button
-              key={entry}
-              asChild
-              variant="ghost"
-              size="sm"
-              className="h-8 min-w-8 rounded-full px-2.5 text-xs text-neutral-600 hover:bg-neutral-100"
-            >
-              <Link href={buildPageHref(basePath, searchParams, pageParamName, entry)}>
+        {/* Mobile compact indicator */}
+        <span className="px-2.5 text-xs font-medium text-neutral-600 sm:hidden">
+          Page {page} of {totalPages}
+        </span>
+
+        {/* Desktop numbered pages */}
+        <div className="hidden items-center gap-1 sm:flex">
+          {pages.map((entry, idx) =>
+            entry === "ellipsis" ? (
+              <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-neutral-400">
+                …
+              </span>
+            ) : entry === page ? (
+              <Button
+                key={entry}
+                size="sm"
+                className="h-8 min-w-8 rounded-full bg-indigo-600 px-2.5 text-xs text-white hover:bg-indigo-600"
+              >
                 {entry}
-              </Link>
-            </Button>
-          )
-        )}
+              </Button>
+            ) : (
+              <Button
+                key={entry}
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-8 min-w-8 rounded-full px-2.5 text-xs text-neutral-600 hover:bg-neutral-100"
+              >
+                <Link href={buildPageHref(basePath, searchParams, pageParamName, entry)}>
+                  {entry}
+                </Link>
+              </Button>
+            )
+          )}
+        </div>
 
         {page < totalPages ? (
           <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-2.5">

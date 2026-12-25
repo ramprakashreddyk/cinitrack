@@ -127,9 +127,11 @@ export default async function HomePage({
           </p>
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
               {nowShowingPaged.items.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
+                <div key={movie.id} className="w-[82vw] max-w-xs shrink-0 snap-start sm:w-auto sm:max-w-none">
+                  <MovieCard movie={movie} loggedIn={loggedIn} />
+                </div>
               ))}
             </div>
             <PaginationControls
@@ -237,9 +239,11 @@ export default async function HomePage({
               </p>
             ) : (
               <>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
                   {monthlyPaged.items.map((movie) => (
-                    <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
+                    <div key={movie.id} className="w-[82vw] max-w-xs shrink-0 snap-start sm:w-auto sm:max-w-none">
+                      <MovieCard movie={movie} loggedIn={loggedIn} />
+                    </div>
                   ))}
                 </div>
                 <PaginationControls
@@ -279,9 +283,11 @@ export default async function HomePage({
           </p>
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
               {upcomingPaged.items.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
+                <div key={movie.id} className="w-[82vw] max-w-xs shrink-0 snap-start sm:w-auto sm:max-w-none">
+                  <MovieCard movie={movie} loggedIn={loggedIn} />
+                </div>
               ))}
             </div>
             <PaginationControls
