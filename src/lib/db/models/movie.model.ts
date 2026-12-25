@@ -1,4 +1,17 @@
 import { Schema, model, models, type HydratedDocument, type Types } from "mongoose";
+import {
+  MOVIE_LANGUAGES,
+  MOVIE_VERDICTS,
+  type MovieLanguage,
+  type MovieVerdict,
+} from "@/lib/movie-constants";
+
+export {
+  MOVIE_LANGUAGES,
+  MOVIE_VERDICTS,
+  type MovieLanguage,
+  type MovieVerdict,
+};
 
 export interface DailyCollectionEntry {
   _id: Types.ObjectId;
@@ -14,6 +27,8 @@ export interface MovieAttributes {
   productionHouseId: Types.ObjectId | null;
   releaseDate: Date;
   targetCollection: number | null;
+  verdict: MovieVerdict | null;
+  language: MovieLanguage | null;
   dailyCollections: DailyCollectionEntry[];
 }
 
@@ -40,12 +55,23 @@ const movieSchema = new Schema<MovieAttributes>(
     },
     releaseDate: { type: Date, required: true },
     targetCollection: { type: Number, min: 0, default: null },
+    verdict: { type: String, enum: MOVIE_VERDICTS, default: null },
+    language: { type: String, enum: MOVIE_LANGUAGES, default: null },
     dailyCollections: { type: [dailyCollectionSchema], default: [] },
   },
   { timestamps: true }
 );
 
 movieSchema.index({ releaseDate: 1 });
+movieSchema.index({ directorId: 1 });
+
+if (
+  models.BoxOfficeMovie &&
+  (!models.BoxOfficeMovie.schema.path("verdict") ||
+    !models.BoxOfficeMovie.schema.path("language"))
+) {
+  delete models.BoxOfficeMovie;
+}
 
 export const MovieModel =
   models.BoxOfficeMovie ||

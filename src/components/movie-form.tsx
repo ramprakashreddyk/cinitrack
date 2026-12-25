@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import type { ActionState } from "@/app/actions";
 import { createPersonAction, createProductionHouseAction } from "@/app/actions";
+import { MOVIE_LANGUAGES } from "@/lib/movie-constants";
 import type { Movie } from "@/lib/movies";
 import type { EntityItem } from "@/components/entity-manager";
 import { toDateInputValue } from "@/lib/format";
@@ -139,6 +140,13 @@ function SelectField({
   onChange: (value: string) => void;
   onAddNew: () => void;
 }) {
+  const [search, setSearch] = useState("");
+  const filtered = search.trim()
+    ? options.filter((o) =>
+        o.name.toLowerCase().includes(search.trim().toLowerCase())
+      )
+    : options;
+
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
@@ -153,17 +161,38 @@ function SelectField({
         </Button>
       </div>
       <input type="hidden" name={name} value={value} />
-      <Select value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)}>
+      <Select
+        value={value || NONE}
+        onValueChange={(next) => {
+          onChange(next === NONE ? "" : next);
+          setSearch("");
+        }}
+      >
         <SelectTrigger id={name} className="focus:ring-indigo-500">
           <SelectValue placeholder="— None —" />
         </SelectTrigger>
         <SelectContent>
+          <div className="sticky top-0 z-10 border-b border-neutral-100 bg-white p-1.5">
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()}
+              placeholder={`Search ${label.toLowerCase()}...`}
+              className="h-8 text-xs focus-visible:ring-indigo-500"
+            />
+          </div>
           <SelectItem value={NONE}>— None —</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.id} value={option.id}>
-              {option.name}
-            </SelectItem>
-          ))}
+          {filtered.length === 0 ? (
+            <div className="px-2 py-3 text-center text-xs text-neutral-400">
+              No matches found
+            </div>
+          ) : (
+            filtered.map((option) => (
+              <SelectItem key={option.id} value={option.id}>
+                {option.name}
+              </SelectItem>
+            ))
+          )}
         </SelectContent>
       </Select>
     </div>
@@ -194,6 +223,8 @@ export function MovieForm({
   const [actressId, setActressId] = useState(movie?.actressId ?? "");
   const [directorId, setDirectorId] = useState(movie?.directorId ?? "");
   const [productionHouseId, setProductionHouseId] = useState(movie?.productionHouseId ?? "");
+  const [verdict, setVerdict] = useState<string>(movie?.verdict ?? "__auto__");
+  const [language, setLanguage] = useState<string>(movie?.language ?? NONE);
 
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
@@ -215,13 +246,32 @@ export function MovieForm({
     <>
       <form action={formAction} className="space-y-4">
         <Field label="Movie name" name="title" defaultValue={movie?.title} required />
-        <Field
-          label="Release date"
-          name="releaseDate"
-          type="date"
-          defaultValue={movie ? toDateInputValue(movie.releaseDate) : undefined}
-          required
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Release date"
+            name="releaseDate"
+            type="date"
+            defaultValue={movie ? toDateInputValue(movie.releaseDate) : undefined}
+            required
+          />
+          <div className="space-y-1.5">
+            <Label htmlFor="language">Language / Industry</Label>
+            <input type="hidden" name="language" value={language} />
+            <Select value={language} onValueChange={setLanguage}>
+              <SelectTrigger id="language" className="focus:ring-indigo-500">
+                <SelectValue placeholder="— Optional —" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>— Optional —</SelectItem>
+                {MOVIE_LANGUAGES.map((lang) => (
+                  <SelectItem key={lang} value={lang}>
+                    {lang}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             label="Actor"
@@ -258,14 +308,33 @@ export function MovieForm({
             onAddNew={() => setActiveModal("productionHouse")}
           />
         </div>
-        <Field
-          label="Target (Cr)"
-          name="targetCollection"
-          type="number"
-          step="0.01"
-          min="0"
-          defaultValue={movie?.targetCollection?.toString()}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Target (Cr)"
+            name="targetCollection"
+            type="number"
+            step="0.01"
+            min="0"
+            defaultValue={movie?.targetCollection?.toString()}
+          />
+          <div className="space-y-1.5">
+            <Label htmlFor="verdict">Box Office Verdict</Label>
+            <input type="hidden" name="verdict" value={verdict} />
+            <Select value={verdict} onValueChange={setVerdict}>
+              <SelectTrigger id="verdict" className="focus:ring-indigo-500">
+                <SelectValue placeholder="Auto (from target)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__auto__">Auto (from target)</SelectItem>
+                <SelectItem value="blockbuster">Blockbuster</SelectItem>
+                <SelectItem value="super-hit">Super Hit</SelectItem>
+                <SelectItem value="hit">Hit</SelectItem>
+                <SelectItem value="average">Average</SelectItem>
+                <SelectItem value="flop">Flop</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 

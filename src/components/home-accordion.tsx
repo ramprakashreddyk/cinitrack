@@ -1,0 +1,134 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export interface AccordionSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  accentClass: string;
+  defaultOpen?: boolean;
+  headerRight?: ReactNode;
+  content: ReactNode;
+}
+
+export function HomeAccordion({
+  sections,
+}: {
+  sections: AccordionSectionItem[];
+}) {
+  const [openIds, setOpenIds] = useState<Set<string>>(
+    () => new Set(sections.filter((s) => s.defaultOpen).map((s) => s.id))
+  );
+
+  function toggleSection(id: string) {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  const allOpen = sections.every((s) => openIds.has(s.id));
+
+  function toggleAll() {
+    if (allOpen) {
+      setOpenIds(new Set());
+    } else {
+      setOpenIds(new Set(sections.map((s) => s.id)));
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={toggleAll}
+          className="rounded-full text-xs text-neutral-500 hover:text-neutral-900"
+        >
+          {allOpen ? (
+            <>
+              <ChevronsDownUp className="mr-1.5 h-3.5 w-3.5" />
+              Collapse all
+            </>
+          ) : (
+            <>
+              <ChevronsUpDown className="mr-1.5 h-3.5 w-3.5" />
+              Expand all
+            </>
+          )}
+        </Button>
+      </div>
+
+      {sections.map((section) => {
+        const isOpen = openIds.has(section.id);
+        return (
+          <section
+            key={section.id}
+            className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/80 shadow-sm transition-colors hover:border-indigo-200/80"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-6">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`section-panel-${section.id}`}
+                onClick={() => toggleSection(section.id)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
+              >
+                <span
+                  className={`h-6 w-1.5 shrink-0 rounded-full ${section.accentClass}`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-bold text-neutral-900 sm:text-xl">
+                      {section.title}
+                    </h2>
+                    {section.badge && (
+                      <Badge variant="secondary" className="text-xs">
+                        {section.badge}
+                      </Badge>
+                    )}
+                  </div>
+                  {section.subtitle && (
+                    <p className="mt-0.5 truncate text-xs text-neutral-500 sm:text-sm">
+                      {section.subtitle}
+                    </p>
+                  )}
+                </div>
+                <ChevronDown
+                  className={`h-5 w-5 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                    isOpen ? "rotate-180 text-indigo-600" : ""
+                  }`}
+                />
+              </button>
+
+              {section.headerRight && (
+                <div className="shrink-0 pl-4">{section.headerRight}</div>
+              )}
+            </div>
+
+            {isOpen && (
+              <div
+                id={`section-panel-${section.id}`}
+                className="border-t border-neutral-100 px-5 py-5 sm:px-6"
+              >
+                {section.content}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

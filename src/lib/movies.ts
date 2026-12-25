@@ -1,8 +1,21 @@
 import "server-only";
+import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongodb";
-import { MovieModel, type MovieAttributes } from "@/lib/db/models/movie.model";
+import {
+  MovieModel,
+  type MovieAttributes,
+  type MovieLanguage,
+  type MovieVerdict,
+} from "@/lib/db/models/movie.model";
 import { PersonModel } from "@/lib/db/models/person.model";
 import { ProductionHouseModel } from "@/lib/db/models/production-house.model";
+import {
+  getMonthKey,
+  getMovieReleaseStatus,
+  type MovieReleaseStatus,
+} from "@/lib/dates";
+import { getResolvedVerdictKey, VERDICT_META } from "@/lib/format";
+import { paginateArray, type PaginatedResult } from "@/lib/pagination";
 
 export interface DailyCollection {
   id: string;
@@ -23,6 +36,8 @@ export interface Movie {
   productionHouse: string;
   releaseDate: Date;
   targetCollection: number | null;
+  verdict: MovieVerdict | null;
+  language: MovieLanguage | null;
   achievedCollection: number | null;
   dailyCollections: DailyCollection[];
 }
@@ -96,6 +111,8 @@ async function hydrateMovies(docs: LeanMovie[]): Promise<Movie[]> {
       productionHouse: productionHouseId ? houseMap.get(productionHouseId) ?? "" : "",
       releaseDate: doc.releaseDate,
       targetCollection: doc.targetCollection ?? null,
+      verdict: doc.verdict ?? null,
+      language: doc.language ?? null,
       achievedCollection,
       dailyCollections,
     };
@@ -109,9 +126,334 @@ export async function getAllMovies(): Promise<Movie[]> {
 }
 
 export async function getMovieById(id: string): Promise<Movie | null> {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
   await connectToDatabase();
   const doc = await MovieModel.findById(id).lean<LeanMovie | null>();
   if (!doc) return null;
   const [movie] = await hydrateMovies([doc]);
   return movie;
+}
+
+export type MovieSortOption =
+  | "release-desc"
+  | "release-asc"
+  | "revenue-desc"
+  | "target-desc";
+
+export interface MovieFilterOptions {
+  page?: number;
+  limit?: number;
+  query?: string;
+  status?: "all" | MovieReleaseStatus;
+  month?: string;
+  language?: string;
+  sort?: MovieSortOption;
+}
+
+export interface FilteredMoviesResult extends PaginatedResult<Movie> {
+  availableMonths: string[];
+  totalRevenue: number;
+}
+
+export function extractAvailableMonths(movies: Movie[]): string[] {
+  const monthSet = new Set<string>();
+  for (const m of movies) {
+    monthSet.add(getMonthKey(m.releaseDate));
+  }
+  return [...monthSet].sort((a, b) => b.localeCompare(a));
+}
+
+export async function getFilteredMovies(
+  options: MovieFilterOptions = {}
+): Promise<FilteredMoviesResult> {
+  const {
+    page = 1,
+    limit = 12,
+    query = "",
+    status = "all",
+    month = "all",
+    language = "all",
+    sort = "release-desc",
+  } = options;
+
+  const allMovies = await getAllMovies();
+  const availableMonths = extractAvailableMonths(allMovies);
+  const now = new Date();
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const filtered = allMovies.filter((movie) => {
+    if (status !== "all") {
+      const movieStatus = getMovieReleaseStatus(movie.releaseDate, now).status;
+      if (movieStatus !== status) return false;
+    }
+
+    if (month && month !== "all") {
+      if (getMonthKey(movie.releaseDate) !== month) return false;
+    }
+
+    if (language && language !== "all") {
+      if (movie.language !== language) return false;
+    }
+
+    if (normalizedQuery) {
+      const haystack = [
+        movie.title,
+        movie.actor,
+        movie.actress,
+        movie.director,
+        movie.productionHouse,
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
+
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sort) {
+      case "release-asc":
+        return a.releaseDate.getTime() - b.releaseDate.getTime();
+      case "revenue-desc":
+        return (b.achievedCollection ?? -1) - (a.achievedCollection ?? -1);
+      case "target-desc":
+        return (b.targetCollection ?? -1) - (a.targetCollection ?? -1);
+      case "release-desc":
+      default:
+        return b.releaseDate.getTime() - a.releaseDate.getTime();
+    }
+  });
+
+  const totalRevenue = sorted.reduce(
+    (sum, m) => sum + (m.achievedCollection ?? 0),
+    0
+  );
+
+  const paginated = paginateArray(sorted, page, limit);
+
+  return {
+    ...paginated,
+    availableMonths,
+    totalRevenue,
+  };
+}
+
+export interface DirectorFilmography {
+  director: { id: string; name: string };
+  movies: Movie[];
+  totalMovies: number;
+  upcomingCount: number;
+  releasedCount: number;
+  verdictCounts: Record<MovieVerdict, number>;
+  hitRatePercent: number | null;
+  totalBoxOffice: number;
+}
+
+export interface DirectorSummary {
+  id: string;
+  name: string;
+  totalMovies: number;
+  upcomingTitles: string[];
+  hitRatePercent: number | null;
+  totalBoxOffice: number;
+}
+
+function summarizeDirectorMovies(movies: Movie[]) {
+  const now = new Date();
+  const verdictCounts: Record<MovieVerdict, number> = {
+    blockbuster: 0,
+    "super-hit": 0,
+    hit: 0,
+    average: 0,
+    flop: 0,
+  };
+
+  let upcomingCount = 0;
+  let releasedCount = 0;
+  let ratedCount = 0;
+  let successCount = 0;
+  let totalBoxOffice = 0;
+  const upcomingTitles: string[] = [];
+
+  for (const movie of movies) {
+    const { status } = getMovieReleaseStatus(movie.releaseDate, now);
+    if (status === "upcoming") {
+      upcomingCount += 1;
+      upcomingTitles.push(movie.title);
+    } else {
+      releasedCount += 1;
+    }
+
+    totalBoxOffice += movie.achievedCollection ?? 0;
+
+    const verdictKey = getResolvedVerdictKey(
+      movie.targetCollection,
+      movie.achievedCollection,
+      movie.verdict
+    );
+    if (verdictKey) {
+      verdictCounts[verdictKey] += 1;
+      ratedCount += 1;
+      if (VERDICT_META[verdictKey].isSuccess) {
+        successCount += 1;
+      }
+    }
+  }
+
+  const hitRatePercent =
+    ratedCount > 0 ? Math.round((successCount / ratedCount) * 100) : null;
+
+  return {
+    upcomingCount,
+    releasedCount,
+    verdictCounts,
+    hitRatePercent,
+    totalBoxOffice,
+    upcomingTitles,
+  };
+}
+
+export async function getDirectorFilmography(
+  directorId: string
+): Promise<DirectorFilmography | null> {
+  if (!mongoose.Types.ObjectId.isValid(directorId)) {
+    return null;
+  }
+
+  await connectToDatabase();
+  const person = await PersonModel.findById(directorId).lean<{
+    _id: { toString(): string };
+    name: string;
+  } | null>();
+  if (!person) {
+    return null;
+  }
+
+  const docs = await MovieModel.find({ directorId })
+    .sort({ releaseDate: -1 })
+    .lean<LeanMovie[]>();
+  const movies = await hydrateMovies(docs);
+  const stats = summarizeDirectorMovies(movies);
+
+  return {
+    director: { id: person._id.toString(), name: person.name },
+    movies,
+    totalMovies: movies.length,
+    upcomingCount: stats.upcomingCount,
+    releasedCount: stats.releasedCount,
+    verdictCounts: stats.verdictCounts,
+    hitRatePercent: stats.hitRatePercent,
+    totalBoxOffice: stats.totalBoxOffice,
+  };
+}
+
+export async function getAllDirectorsSummary(): Promise<DirectorSummary[]> {
+  const allMovies = await getAllMovies();
+  const byDirector = new Map<string, { name: string; movies: Movie[] }>();
+
+  for (const movie of allMovies) {
+    if (!movie.directorId || !movie.director) continue;
+    const existing = byDirector.get(movie.directorId);
+    if (existing) {
+      existing.movies.push(movie);
+    } else {
+      byDirector.set(movie.directorId, {
+        name: movie.director,
+        movies: [movie],
+      });
+    }
+  }
+
+  const summaries: DirectorSummary[] = [];
+  for (const [id, entry] of byDirector.entries()) {
+    const stats = summarizeDirectorMovies(entry.movies);
+    summaries.push({
+      id,
+      name: entry.name,
+      totalMovies: entry.movies.length,
+      upcomingTitles: stats.upcomingTitles,
+      hitRatePercent: stats.hitRatePercent,
+      totalBoxOffice: stats.totalBoxOffice,
+    });
+  }
+
+  return summaries.sort(
+    (a, b) => b.totalMovies - a.totalMovies || a.name.localeCompare(b.name)
+  );
+}
+
+export interface EntityFilmography {
+  entity: { id: string; name: string };
+  movies: Movie[];
+  totalMovies: number;
+  upcomingCount: number;
+  releasedCount: number;
+  verdictCounts: Record<MovieVerdict, number>;
+  hitRatePercent: number | null;
+  totalBoxOffice: number;
+}
+
+export async function getPersonProfile(
+  personId: string
+): Promise<EntityFilmography | null> {
+  if (!mongoose.Types.ObjectId.isValid(personId)) return null;
+  await connectToDatabase();
+  const person = await PersonModel.findById(personId).lean<{
+    _id: { toString(): string };
+    name: string;
+  } | null>();
+  if (!person) return null;
+
+  const docs = await MovieModel.find({
+    $or: [{ actorId: personId }, { actressId: personId }, { directorId: personId }],
+  })
+    .sort({ releaseDate: -1 })
+    .lean<LeanMovie[]>();
+
+  const movies = await hydrateMovies(docs);
+  const stats = summarizeDirectorMovies(movies);
+
+  return {
+    entity: { id: person._id.toString(), name: person.name },
+    movies,
+    totalMovies: movies.length,
+    upcomingCount: stats.upcomingCount,
+    releasedCount: stats.releasedCount,
+    verdictCounts: stats.verdictCounts,
+    hitRatePercent: stats.hitRatePercent,
+    totalBoxOffice: stats.totalBoxOffice,
+  };
+}
+
+export async function getProductionHouseProfile(
+  houseId: string
+): Promise<EntityFilmography | null> {
+  if (!mongoose.Types.ObjectId.isValid(houseId)) return null;
+  await connectToDatabase();
+  const house = await ProductionHouseModel.findById(houseId).lean<{
+    _id: { toString(): string };
+    name: string;
+  } | null>();
+  if (!house) return null;
+
+  const docs = await MovieModel.find({ productionHouseId: houseId })
+    .sort({ releaseDate: -1 })
+    .lean<LeanMovie[]>();
+
+  const movies = await hydrateMovies(docs);
+  const stats = summarizeDirectorMovies(movies);
+
+  return {
+    entity: { id: house._id.toString(), name: house.name },
+    movies,
+    totalMovies: movies.length,
+    upcomingCount: stats.upcomingCount,
+    releasedCount: stats.releasedCount,
+    verdictCounts: stats.verdictCounts,
+    hitRatePercent: stats.hitRatePercent,
+    totalBoxOffice: stats.totalBoxOffice,
+  };
 }
