@@ -195,7 +195,10 @@ export function DailyCollections({
         </>
       )}
 
-      <form action={formAction} className="flex items-end gap-2 border-t border-neutral-100 pt-3">
+      <form
+        action={formAction}
+        className="grid grid-cols-1 gap-2 border-t border-neutral-100 pt-3 sm:flex sm:items-end"
+      >
         <div className="flex-1 space-y-1">
           <Label htmlFor="date" className="text-xs text-neutral-600">
             Date
@@ -226,7 +229,7 @@ export function DailyCollections({
         <Button
           type="submit"
           disabled={pending}
-          className="shrink-0 bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm hover:from-indigo-500 hover:to-violet-500"
+          className="w-full shrink-0 bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm hover:from-indigo-500 hover:to-violet-500 sm:w-auto"
         >
           {pending ? "Adding…" : "Add"}
         </Button>

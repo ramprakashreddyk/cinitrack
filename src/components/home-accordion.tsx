@@ -78,50 +78,52 @@ export function HomeAccordion({
             key={section.id}
             className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/80 shadow-sm transition-colors hover:border-indigo-200/80"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-6">
+            <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`section-panel-${section.id}`}
                 onClick={() => toggleSection(section.id)}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
+                className="flex min-w-0 flex-1 items-start gap-3 text-left focus:outline-none sm:items-center"
               >
                 <span
-                  className={`h-6 w-1.5 shrink-0 rounded-full ${section.accentClass}`}
+                  className={`mt-1 h-5 w-1.5 shrink-0 rounded-full sm:mt-0 sm:h-6 ${section.accentClass}`}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-neutral-900 sm:text-xl">
+                    <h2 className="text-base font-bold text-neutral-900 sm:text-xl">
                       {section.title}
                     </h2>
                     {section.badge && (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="whitespace-nowrap text-[11px] sm:text-xs">
                         {section.badge}
                       </Badge>
                     )}
                   </div>
                   {section.subtitle && (
-                    <p className="mt-0.5 truncate text-xs text-neutral-500 sm:text-sm">
+                    <p className="mt-0.5 text-xs text-neutral-500 sm:text-sm">
                       {section.subtitle}
                     </p>
                   )}
                 </div>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                  className={`mt-1 h-5 w-5 shrink-0 text-neutral-400 transition-transform duration-200 sm:mt-0 ${
                     isOpen ? "rotate-180 text-indigo-600" : ""
                   }`}
                 />
               </button>
 
               {section.headerRight && (
-                <div className="shrink-0 pl-4">{section.headerRight}</div>
+                <div className="w-full pl-4.5 sm:w-auto sm:shrink-0 sm:pl-4">
+                  {section.headerRight}
+                </div>
               )}
             </div>
 
             {isOpen && (
               <div
                 id={`section-panel-${section.id}`}
-                className="border-t border-neutral-100 px-5 py-5 sm:px-6"
+                className="border-t border-neutral-100 px-4 py-4 sm:px-6 sm:py-5"
               >
                 {section.content}
               </div>

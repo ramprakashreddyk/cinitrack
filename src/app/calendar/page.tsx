@@ -69,20 +69,22 @@ export default async function CalendarPage({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           {clashCount > 0 && (
             <Badge className="rounded-full bg-rose-600 px-3 py-1 text-xs text-white hover:bg-rose-600">
               <Flame className="mr-1 h-3.5 w-3.5" />
               {clashCount} {clashCount === 1 ? "Clash Date" : "Clash Dates"}
             </Badge>
           )}
-          <MonthFilterSelect
-            months={monthOptions}
-            selectedMonth={selectedMonth}
-            basePath="/calendar"
-            paramName="month"
-            resetParams={[]}
-          />
+          <div className="w-full sm:w-auto">
+            <MonthFilterSelect
+              months={monthOptions}
+              selectedMonth={selectedMonth}
+              basePath="/calendar"
+              paramName="month"
+              resetParams={[]}
+            />
+          </div>
         </div>
       </div>
 

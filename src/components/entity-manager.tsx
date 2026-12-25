@@ -181,7 +181,7 @@ export function EntityManager({
     <div className="space-y-6">
       <Card>
         <CardContent className="p-6">
-          <form action={formAction} className="flex items-end gap-2">
+          <form action={formAction} className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <div className="flex-1 space-y-1.5">
               <Label htmlFor="name">{fieldLabel}</Label>
               <Input
@@ -195,7 +195,7 @@ export function EntityManager({
             <Button
               type="submit"
               disabled={pending}
-              className="shrink-0 bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
+              className="w-full shrink-0 bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500 sm:w-auto"
             >
               {pending ? "Adding…" : "Add"}
             </Button>
@@ -205,8 +205,8 @@ export function EntityManager({
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 
       {basePath && (
-        <form onSubmit={handleSearch} className="flex items-center gap-2">
-          <div className="relative flex-1">
+        <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <Input
               value={searchText}
