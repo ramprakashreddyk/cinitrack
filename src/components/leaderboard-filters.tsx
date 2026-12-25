@@ -1,8 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -10,6 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+const METRIC_LABELS: Record<string, string> = {
+  revenue: "Total Revenue",
+  "target-pct": "Target %",
+  "peak-day": "Peak Day",
+  "daily-avg": "Daily Avg",
+};
 
 export function LeaderboardFilters({
   metric,
@@ -23,6 +41,7 @@ export function LeaderboardFilters({
   monthOptions: { value: string; label: string }[];
 }) {
   const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   function pushParams(overrides: {
     metric?: string;
@@ -42,69 +61,192 @@ export function LeaderboardFilters({
     router.push(qs ? `/leaderboard?${qs}` : "/leaderboard");
   }
 
-  const hasFilters =
-    metric !== "revenue" || month !== "all" || status !== "all";
+  const activeCount =
+    (metric !== "revenue" ? 1 : 0) +
+    (month !== "all" ? 1 : 0) +
+    (status !== "all" ? 1 : 0);
+  const hasFilters = activeCount > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 shadow-sm">
-      <Select
-        value={metric}
-        onValueChange={(value) => pushParams({ metric: value })}
-      >
-        <SelectTrigger className="w-full bg-white sm:w-52" aria-label="Rank by metric">
-          <SelectValue placeholder="Rank by" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="revenue">Total Revenue (Cr)</SelectItem>
-          <SelectItem value="target-pct">Target Achievement (%)</SelectItem>
-          <SelectItem value="peak-day">Peak Single Day (Cr)</SelectItem>
-          <SelectItem value="daily-avg">Daily Average (Cr)</SelectItem>
-        </SelectContent>
-      </Select>
+    <>
+      {/* Mobile Filter Popup Trigger */}
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-3 shadow-sm md:hidden">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-600">
+          <span className="font-medium text-neutral-800">
+            {METRIC_LABELS[metric] ?? "Total Revenue"}
+          </span>
+          {month !== "all" && <Badge variant="secondary">{month}</Badge>}
+          {status !== "all" && <Badge variant="secondary">{status}</Badge>}
+        </div>
 
-      <Select
-        value={month}
-        onValueChange={(value) => pushParams({ month: value })}
-      >
-        <SelectTrigger className="w-full bg-white sm:w-44" aria-label="Filter by month">
-          <SelectValue placeholder="Timeframe" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Time</SelectItem>
-          {monthOptions.map((m) => (
-            <SelectItem key={m.value} value={m.value}>
-              {m.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
+          <DialogTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0 rounded-xl"
+            >
+              <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
+              Filters
+              {activeCount > 0 && (
+                <Badge className="ml-1.5 h-5 min-w-5 rounded-full bg-indigo-600 px-1.5 text-[11px] text-white">
+                  {activeCount}
+                </Badge>
+              )}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle>Leaderboard Filters</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label>Rank by</Label>
+                <Select
+                  value={metric}
+                  onValueChange={(value) => pushParams({ metric: value })}
+                >
+                  <SelectTrigger className="w-full bg-white">
+                    <SelectValue placeholder="Rank by" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="revenue">Total Revenue (Cr)</SelectItem>
+                    <SelectItem value="target-pct">Target Achievement (%)</SelectItem>
+                    <SelectItem value="peak-day">Peak Single Day (Cr)</SelectItem>
+                    <SelectItem value="daily-avg">Daily Average (Cr)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-      <Select
-        value={status}
-        onValueChange={(value) => pushParams({ status: value })}
-      >
-        <SelectTrigger className="w-full bg-white sm:w-44" aria-label="Filter by status">
-          <SelectValue placeholder="Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Movies</SelectItem>
-          <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
-          <SelectItem value="released">Already Released</SelectItem>
-        </SelectContent>
-      </Select>
+              <div className="space-y-1.5">
+                <Label>Timeframe</Label>
+                <Select
+                  value={month}
+                  onValueChange={(value) => pushParams({ month: value })}
+                >
+                  <SelectTrigger className="w-full bg-white">
+                    <SelectValue placeholder="Timeframe" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Time</SelectItem>
+                    {monthOptions.map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-      {hasFilters && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push("/leaderboard")}
-          className="text-neutral-500 hover:text-neutral-900"
+              <div className="space-y-1.5">
+                <Label>Status</Label>
+                <Select
+                  value={status}
+                  onValueChange={(value) => pushParams({ status: value })}
+                >
+                  <SelectTrigger className="w-full bg-white">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Movies</SelectItem>
+                    <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+                    <SelectItem value="released">Already Released</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
+              {hasFilters ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    router.push("/leaderboard");
+                  }}
+                >
+                  <X className="mr-1 h-3.5 w-3.5" />
+                  Reset
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setMobileOpen(false)}
+                className="bg-indigo-600 text-white hover:bg-indigo-500"
+              >
+                Done
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Desktop Inline Filters */}
+      <div className="hidden flex-wrap items-center gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 shadow-sm md:flex">
+        <Select
+          value={metric}
+          onValueChange={(value) => pushParams({ metric: value })}
         >
-          <X className="mr-1 h-3.5 w-3.5" />
-          Reset
-        </Button>
-      )}
-    </div>
+          <SelectTrigger className="w-52 bg-white" aria-label="Rank by metric">
+            <SelectValue placeholder="Rank by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="revenue">Total Revenue (Cr)</SelectItem>
+            <SelectItem value="target-pct">Target Achievement (%)</SelectItem>
+            <SelectItem value="peak-day">Peak Single Day (Cr)</SelectItem>
+            <SelectItem value="daily-avg">Daily Average (Cr)</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={month}
+          onValueChange={(value) => pushParams({ month: value })}
+        >
+          <SelectTrigger className="w-44 bg-white" aria-label="Filter by month">
+            <SelectValue placeholder="Timeframe" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Time</SelectItem>
+            {monthOptions.map((m) => (
+              <SelectItem key={m.value} value={m.value}>
+                {m.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={status}
+          onValueChange={(value) => pushParams({ status: value })}
+        >
+          <SelectTrigger className="w-44 bg-white" aria-label="Filter by status">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Movies</SelectItem>
+            <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+            <SelectItem value="released">Already Released</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push("/leaderboard")}
+            className="text-neutral-500 hover:text-neutral-900"
+          >
+            <X className="mr-1 h-3.5 w-3.5" />
+            Reset
+          </Button>
+        )}
+      </div>
+    </>
   );
 }

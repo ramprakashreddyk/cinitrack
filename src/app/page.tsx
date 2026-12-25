@@ -13,6 +13,7 @@ import { formatCrore } from "@/lib/format";
 import { paginateArray, parsePageParam, parseStringParam } from "@/lib/pagination";
 import {
   HomeAccordion,
+  KpiScrollCard,
   type AccordionSectionItem,
 } from "@/components/home-accordion";
 import { MovieCard } from "@/components/movie-card";
@@ -149,7 +150,7 @@ export default async function HomePage({
       badge: `${monthlyPaged.total} releases • ${formatCrore(monthlyTotalRevenue)}`,
       subtitle: `Highest revenue & releases for ${formatMonthLabel(selectedMonth)}`,
       accentClass: "bg-linear-to-b from-fuchsia-500 to-indigo-600",
-      defaultOpen: true,
+      defaultOpen: monthlyPaged.page > 1 || Boolean(requestedMonth),
       headerRight: (
         <MonthFilterSelect
           months={monthOptions}
@@ -375,55 +376,63 @@ export default async function HomePage({
       </div>
 
       {/* KPI Summary */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Film className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs text-neutral-500">Total Movies</p>
-              <p className="text-lg font-bold text-neutral-900">{movies.length}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs text-neutral-500">Now Showing (5d)</p>
-              <p className="text-lg font-bold text-neutral-900">{nowShowing.length}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Calendar className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs text-neutral-500">Upcoming</p>
-              <p className="text-lg font-bold text-neutral-900">{upcoming.length}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs text-neutral-500">
-                {formatMonthLabel(selectedMonth)} Revenue
-              </p>
-              <p className="text-lg font-bold text-emerald-700">
-                {formatCrore(monthlyTotalRevenue)}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+        <KpiScrollCard sectionId="already-released">
+          <Card className="h-full transition-colors hover:border-indigo-300">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <Film className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-neutral-500">Total Movies</p>
+                <p className="text-lg font-bold text-neutral-900">{movies.length}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </KpiScrollCard>
+        <KpiScrollCard sectionId="now-showing">
+          <Card className="h-full transition-colors hover:border-violet-300">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-neutral-500">Now Showing (5d)</p>
+                <p className="text-lg font-bold text-neutral-900">{nowShowing.length}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </KpiScrollCard>
+        <KpiScrollCard sectionId="upcoming">
+          <Card className="h-full transition-colors hover:border-amber-300">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <Calendar className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-neutral-500">Upcoming</p>
+                <p className="text-lg font-bold text-neutral-900">{upcoming.length}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </KpiScrollCard>
+        <KpiScrollCard sectionId="monthly-box-office">
+          <Card className="h-full transition-colors hover:border-emerald-300">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <Trophy className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs text-neutral-500">
+                  {formatMonthLabel(selectedMonth)} Revenue
+                </p>
+                <p className="text-lg font-bold text-emerald-700">
+                  {formatCrore(monthlyTotalRevenue)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </KpiScrollCard>
       </div>
 
       {/* Accordion Sections */}

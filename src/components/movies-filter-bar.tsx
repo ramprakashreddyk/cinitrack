@@ -2,9 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -32,6 +42,7 @@ export function MoviesFilterBar({
 }) {
   const router = useRouter();
   const [searchText, setSearchText] = useState(query);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   function pushParams(overrides: {
     q?: string;
@@ -63,37 +74,170 @@ export function MoviesFilterBar({
     pushParams({ q: searchText });
   }
 
-  const hasActiveFilters =
-    Boolean(query) ||
-    status !== "all" ||
-    month !== "all" ||
-    language !== "all" ||
-    sort !== "release-desc";
+  const activeFilterCount =
+    (status !== "all" ? 1 : 0) +
+    (month !== "all" ? 1 : 0) +
+    (language !== "all" ? 1 : 0) +
+    (sort !== "release-desc" ? 1 : 0);
+
+  const hasActiveFilters = Boolean(query) || activeFilterCount > 0;
 
   return (
-    <div className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 shadow-sm">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <Input
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search movie, actor, director, studio..."
-              className="bg-white pl-9 focus-visible:ring-indigo-500"
-            />
-          </div>
-          <Button type="submit" variant="secondary" className="shrink-0">
-            Search
-          </Button>
-        </form>
+    <div className="rounded-2xl border border-neutral-200/80 bg-white/80 p-3 shadow-sm sm:p-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="flex flex-1 items-center gap-2">
+          <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <Input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search movie, actor, director..."
+                className="bg-white pl-9 focus-visible:ring-indigo-500"
+              />
+            </div>
+            <Button type="submit" variant="secondary" className="shrink-0">
+              Search
+            </Button>
+          </form>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          {/* Mobile Filter Popup Trigger */}
+          <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
+            <DialogTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-10 shrink-0 rounded-xl px-3 md:hidden"
+              >
+                <SlidersHorizontal className="mr-1.5 h-4 w-4" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <Badge className="ml-1.5 h-5 min-w-5 rounded-full bg-indigo-600 px-1.5 text-[11px] text-white">
+                    {activeFilterCount}
+                  </Badge>
+                )}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Filter &amp; Sort Movies</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label>Status</Label>
+                  <Select
+                    value={status}
+                    onValueChange={(value) => pushParams({ status: value })}
+                  >
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All statuses</SelectItem>
+                      <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+                      <SelectItem value="upcoming">Upcoming</SelectItem>
+                      <SelectItem value="released">Already Released</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Month</Label>
+                  <Select
+                    value={month}
+                    onValueChange={(value) => pushParams({ month: value })}
+                  >
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Month" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All months</SelectItem>
+                      {monthOptions.map((m) => (
+                        <SelectItem key={m.value} value={m.value}>
+                          {m.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Language</Label>
+                  <Select
+                    value={language}
+                    onValueChange={(value) => pushParams({ language: value })}
+                  >
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All languages</SelectItem>
+                      {languages.map((lang) => (
+                        <SelectItem key={lang} value={lang}>
+                          {lang}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Sort by</Label>
+                  <Select
+                    value={sort}
+                    onValueChange={(value) => pushParams({ sort: value })}
+                  >
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Sort by" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="release-desc">Newest release</SelectItem>
+                      <SelectItem value="release-asc">Oldest release</SelectItem>
+                      <SelectItem value="revenue-desc">Highest revenue</SelectItem>
+                      <SelectItem value="target-desc">Highest target</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
+                {hasActiveFilters ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSearchText("");
+                      setMobileOpen(false);
+                      router.push("/movies");
+                    }}
+                  >
+                    <X className="mr-1 h-3.5 w-3.5" />
+                    Reset all
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setMobileOpen(false)}
+                  className="bg-indigo-600 text-white hover:bg-indigo-500"
+                >
+                  Done
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Desktop Inline Filters */}
+        <div className="hidden flex-wrap items-center gap-2 md:flex">
           <Select
             value={status}
             onValueChange={(value) => pushParams({ status: value })}
           >
-            <SelectTrigger className="w-full bg-white sm:w-40" aria-label="Filter by status">
+            <SelectTrigger className="w-40 bg-white" aria-label="Filter by status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -108,7 +252,7 @@ export function MoviesFilterBar({
             value={month}
             onValueChange={(value) => pushParams({ month: value })}
           >
-            <SelectTrigger className="w-full bg-white sm:w-44" aria-label="Filter by month">
+            <SelectTrigger className="w-44 bg-white" aria-label="Filter by month">
               <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent>
@@ -125,7 +269,7 @@ export function MoviesFilterBar({
             value={language}
             onValueChange={(value) => pushParams({ language: value })}
           >
-            <SelectTrigger className="w-full bg-white sm:w-36" aria-label="Filter by language">
+            <SelectTrigger className="w-36 bg-white" aria-label="Filter by language">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
             <SelectContent>
@@ -139,7 +283,7 @@ export function MoviesFilterBar({
           </Select>
 
           <Select value={sort} onValueChange={(value) => pushParams({ sort: value })}>
-            <SelectTrigger className="col-span-2 w-full bg-white sm:w-44" aria-label="Sort movies">
+            <SelectTrigger className="w-44 bg-white" aria-label="Sort movies">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -159,7 +303,7 @@ export function MoviesFilterBar({
                 setSearchText("");
                 router.push("/movies");
               }}
-              className="col-span-2 text-neutral-500 hover:text-neutral-900 sm:col-span-1"
+              className="text-neutral-500 hover:text-neutral-900"
             >
               <X className="mr-1 h-3.5 w-3.5" />
               Reset

@@ -1,9 +1,33 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+export function KpiScrollCard({
+  sectionId,
+  children,
+}: {
+  sectionId: string;
+  children: ReactNode;
+}) {
+  function handleClick() {
+    window.dispatchEvent(
+      new CustomEvent("open-home-section", { detail: { id: sectionId } })
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className="w-full cursor-pointer text-left transition-transform active:scale-[0.99] focus:outline-none"
+    >
+      {children}
+    </button>
+  );
+}
 
 export interface AccordionSectionItem {
   id: string;
@@ -24,6 +48,30 @@ export function HomeAccordion({
   const [openIds, setOpenIds] = useState<Set<string>>(
     () => new Set(sections.filter((s) => s.defaultOpen).map((s) => s.id))
   );
+
+  useEffect(() => {
+    function handleOpenSection(event: Event) {
+      const custom = event as CustomEvent<{ id?: string }>;
+      const id = custom.detail?.id;
+      if (!id) return;
+
+      setOpenIds((prev) => {
+        if (prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.add(id);
+        return next;
+      });
+
+      window.setTimeout(() => {
+        document
+          .getElementById(`section-${id}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+
+    window.addEventListener("open-home-section", handleOpenSection);
+    return () => window.removeEventListener("open-home-section", handleOpenSection);
+  }, []);
 
   function toggleSection(id: string) {
     setOpenIds((prev) => {
@@ -76,7 +124,8 @@ export function HomeAccordion({
         return (
           <section
             key={section.id}
-            className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/80 shadow-sm transition-colors hover:border-indigo-200/80"
+            id={`section-${section.id}`}
+            className="scroll-mt-20 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/80 shadow-sm transition-colors hover:border-indigo-200/80"
           >
             <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <button

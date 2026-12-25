@@ -157,11 +157,11 @@ export function MovieCard({
             }
           />
           {movie.language && (
-            <p className="pt-1">
+            <div className="pt-1">
               <Badge variant="outline" className="text-[10px] text-neutral-500">
                 {movie.language}
               </Badge>
-            </p>
+            </div>
           )}
         </div>
 
