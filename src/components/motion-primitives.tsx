@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { MotionConfig, motion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MotionConfig, animate, motion, useInView } from "framer-motion";
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
@@ -13,7 +13,7 @@ export function FadeInSection({
   children,
   className,
   delay = 0,
-  y = 16,
+  y = 28,
 }: {
   children: ReactNode;
   className?: string;
@@ -22,10 +22,15 @@ export function FadeInSection({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+      initial={{ opacity: 0, y, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{
+        type: "spring",
+        stiffness: 220,
+        damping: 24,
+        delay,
+      }}
       className={className}
     >
       {children}
@@ -36,7 +41,7 @@ export function FadeInSection({
 export function StaggerList({
   children,
   className,
-  stagger = 0.04,
+  stagger = 0.055,
 }: {
   children: ReactNode;
   className?: string;
@@ -46,7 +51,7 @@ export function StaggerList({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.05 }}
       variants={{
         hidden: {},
         visible: {
@@ -72,19 +77,82 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12, scale: 0.98 },
+        hidden: { opacity: 0, y: 24, scale: 0.94 },
         visible: {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.38, ease: EASE_OUT_EXPO },
+          transition: { type: "spring", stiffness: 260, damping: 22 },
         },
       }}
-      whileTap={{ scale: 0.97 }}
+      whileTap={{ scale: 0.96 }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function AnimatedVerticalBar({
+  heightPct,
+  index = 0,
+  className,
+}: {
+  heightPct: number;
+  index?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ scaleY: 0, opacity: 0.35 }}
+      whileInView={{ scaleY: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{
+        type: "spring",
+        stiffness: 220,
+        damping: 22,
+        delay: Math.min(index * 0.04, 0.5),
+      }}
+      className={`origin-bottom ${className ?? ""}`}
+      style={{ height: `${heightPct}%` }}
+    />
+  );
+}
+
+export function AnimatedCounter({
+  value,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+}: {
+  value: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, value, {
+      duration: 0.85,
+      ease: EASE_OUT_EXPO,
+      onUpdate: (latest) => setDisplay(latest),
+    });
+    return () => controls.stop();
+  }, [inView, value]);
+
+  const formatted =
+    decimals > 0 ? display.toFixed(decimals) : String(Math.round(display));
+
+  return (
+    <span ref={ref}>
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
   );
 }
 

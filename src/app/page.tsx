@@ -25,7 +25,12 @@ import {
   HomeSpotlightCarousel,
   type SpotlightMovieItem,
 } from "@/components/home-spotlight-carousel";
-import { FadeInSection } from "@/components/motion-primitives";
+import {
+  AnimatedCounter,
+  FadeInSection,
+  StaggerItem,
+  StaggerList,
+} from "@/components/motion-primitives";
 import { PosterRailCard } from "@/components/poster-rail-card";
 import { SyncMoviesButton } from "@/components/sync-movies-button";
 import { WeeklyImportModal } from "@/components/weekly-import-modal";
@@ -189,7 +194,7 @@ export default async function HomePage({
               Movies
             </p>
             <p className="text-sm font-extrabold text-white sm:text-lg">
-              {movies.length}
+              <AnimatedCounter value={movies.length} />
             </p>
           </div>
         </Link>
@@ -206,7 +211,7 @@ export default async function HomePage({
               In Run
             </p>
             <p className="text-sm font-extrabold text-cyan-300 sm:text-lg">
-              {nowShowing.length}
+              <AnimatedCounter value={nowShowing.length} />
             </p>
           </div>
         </a>
@@ -223,7 +228,7 @@ export default async function HomePage({
               Upcoming
             </p>
             <p className="text-sm font-extrabold text-violet-300 sm:text-lg">
-              {upcoming.length}
+              <AnimatedCounter value={upcoming.length} />
             </p>
           </div>
         </a>
@@ -270,16 +275,16 @@ export default async function HomePage({
             No movies in their {RELEASE_WINDOW_DAYS}-day theatrical run right now.
           </div>
         ) : (
-          <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible lg:grid-cols-5">
+          <StaggerList className="no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible lg:grid-cols-5">
             {nowShowing.slice(0, 10).map((movie) => (
-              <div
+              <StaggerItem
                 key={movie.id}
                 className="w-36 shrink-0 snap-start sm:w-auto"
               >
                 <PosterRailCard movie={movie} />
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
         )}
       </section>
       </FadeInSection>
@@ -311,16 +316,16 @@ export default async function HomePage({
             No upcoming releases scheduled yet.
           </div>
         ) : (
-          <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible lg:grid-cols-5">
+          <StaggerList className="no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible lg:grid-cols-5">
             {upcoming.slice(0, 10).map((movie) => (
-              <div
+              <StaggerItem
                 key={movie.id}
                 className="w-36 shrink-0 snap-start sm:w-auto"
               >
                 <PosterRailCard movie={movie} />
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
         )}
       </section>
       </FadeInSection>

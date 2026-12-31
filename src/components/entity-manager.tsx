@@ -236,7 +236,7 @@ export function EntityManager({
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-8 text-center text-sm text-neutral-400">
           {query
             ? `No ${label.toLowerCase()} match "${query}".`
             : `No ${label.toLowerCase()} added yet.`}

@@ -102,7 +102,7 @@ export function FilmographyBrowser({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-neutral-200/80 p-3.5">
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/4 p-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                 <Trophy className="h-4 w-4" />
               </div>
@@ -174,7 +174,7 @@ export function FilmographyBrowser({
       </Card>
 
       {paged.total === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-8 text-center text-sm text-neutral-400">
           No movies found for this filter.
         </p>
       ) : (

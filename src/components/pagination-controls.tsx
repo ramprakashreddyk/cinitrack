@@ -61,7 +61,7 @@ export function PaginationControls({
   const pages = getPageNumbers(page, totalPages);
 
   return (
-    <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-neutral-200/70 pt-4 sm:flex-row">
+    <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-4 sm:flex-row">
       <p className="text-xs text-neutral-500">
         Showing <span className="font-medium text-neutral-700">{startItem}</span>–
         <span className="font-medium text-neutral-700">{endItem}</span> of{" "}
@@ -109,7 +109,7 @@ export function PaginationControls({
                 asChild
                 variant="ghost"
                 size="sm"
-                className="h-8 min-w-8 rounded-full px-2.5 text-xs text-neutral-600 hover:bg-neutral-100"
+                className="h-8 min-w-8 rounded-full px-2.5 text-xs text-neutral-300 hover:bg-white/10 hover:text-white"
               >
                 <Link href={buildPageHref(basePath, searchParams, pageParamName, entry)}>
                   {entry}

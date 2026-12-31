@@ -92,7 +92,7 @@ function EntryRow({
   return (
     <li className="flex items-center justify-between py-2">
       <div>
-        <p className="text-sm font-medium text-neutral-800">{formatDate(entry.date)}</p>
+        <p className="text-sm font-medium text-neutral-200">{formatDate(entry.date)}</p>
         <p className="text-sm text-neutral-500">{formatCrore(entry.amount)}</p>
       </div>
       <div className="flex items-center gap-1">
@@ -141,7 +141,7 @@ export function DailyCollections({
   );
 
   return (
-    <div className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+    <div className="space-y-3 rounded-2xl border border-white/15 bg-white/4 p-6 backdrop-blur-xl shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">
           Daily Collections ({entries.length})

@@ -150,7 +150,7 @@ export function DirectorTmdbImport({
           type="button"
           variant="outline"
           size="sm"
-          className="rounded-full border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100"
+          className="rounded-full border-indigo-400/35 bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 hover:text-white"
         >
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
           <span className="sm:hidden">Import TMDB</span>
@@ -159,7 +159,7 @@ export function DirectorTmdbImport({
       </DialogTrigger>
 
       <DialogContent className="flex max-h-[88vh] max-w-2xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-neutral-200 px-5 py-4">
+        <DialogHeader className="border-b border-white/10 px-5 py-4">
           <DialogTitle className="flex items-center gap-2 text-lg">
             <Sparkles className="h-5 w-5 text-indigo-600" />
             {personName} — TMDB Filmography
@@ -171,7 +171,7 @@ export function DirectorTmdbImport({
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {profile && (
-            <div className="mb-4 flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <div className="mb-4 flex items-center gap-3 rounded-xl border border-white/12 bg-white/4 p-3">
               <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-neutral-200">
                 {profile.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -187,7 +187,7 @@ export function DirectorTmdbImport({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-neutral-900">
+                <p className="text-sm font-semibold text-white">
                   {profile.name}
                 </p>
                 {profile.bio && (
@@ -200,13 +200,13 @@ export function DirectorTmdbImport({
           )}
 
           {error && (
-            <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="mb-3 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -229,10 +229,10 @@ export function DirectorTmdbImport({
                   key={m.tmdbId}
                   className={`flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition-colors ${
                     m.alreadyExists
-                      ? "cursor-default border-neutral-200 bg-neutral-50 opacity-70"
+                      ? "cursor-default border-white/10 bg-white/3 opacity-60"
                       : m.selected
-                        ? "border-indigo-300 bg-indigo-50/40"
-                        : "border-neutral-200 bg-white hover:bg-neutral-50"
+                        ? "border-indigo-400/45 bg-indigo-500/15"
+                        : "border-white/12 bg-white/4 hover:bg-white/8"
                   }`}
                 >
                   <input
@@ -240,7 +240,7 @@ export function DirectorTmdbImport({
                     checked={m.selected && !m.alreadyExists}
                     disabled={m.alreadyExists}
                     onChange={() => toggleMovie(m.tmdbId)}
-                    className="h-4 w-4 shrink-0 rounded border-neutral-300 text-indigo-600"
+                    className="h-4 w-4 shrink-0 rounded border-white/25 bg-white/5 accent-indigo-500"
                   />
                   {m.posterUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -256,7 +256,7 @@ export function DirectorTmdbImport({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-semibold text-neutral-900">
+                      <span className="text-sm font-semibold text-white">
                         {m.title}
                       </span>
                       <Badge variant="secondary" className="text-[11px]">
@@ -280,13 +280,13 @@ export function DirectorTmdbImport({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50 px-5 py-3">
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0b0d14]/90 px-5 py-3 backdrop-blur-xl">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-300">
             <input
               type="checkbox"
               checked={notifyFamily}
               onChange={(e) => setNotifyFamily(e.target.checked)}
-              className="h-4 w-4 rounded border-neutral-300 text-indigo-600"
+              className="h-4 w-4 rounded border-white/25 bg-white/5 accent-indigo-500"
             />
             Notify family on import
           </label>

@@ -60,7 +60,7 @@ export default async function DirectorsPage({
       </form>
 
       {paged.total === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-8 text-center text-sm text-neutral-400">
           No directors found. Assign a director to any movie to see their filmography
           here.
         </p>
@@ -96,13 +96,13 @@ export default async function DirectorsPage({
                       {director.totalBoxOffice > 0 && (
                         <p>
                           Total Box Office:{" "}
-                          <span className="font-semibold text-emerald-700">
+                          <span className="font-semibold text-emerald-400">
                             {formatCrore(director.totalBoxOffice)}
                           </span>
                         </p>
                       )}
                       {director.upcomingTitles.length > 0 && (
-                        <p className="truncate text-xs text-amber-700">
+                        <p className="truncate text-xs text-amber-300">
                           Upcoming: {director.upcomingTitles.join(", ")}
                         </p>
                       )}

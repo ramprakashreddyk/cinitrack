@@ -240,7 +240,7 @@ export function LeaderboardFilters({
             variant="ghost"
             size="sm"
             onClick={() => router.push("/leaderboard")}
-            className="text-neutral-500 hover:text-neutral-900"
+            className="text-neutral-400 hover:bg-white/10 hover:text-white"
           >
             <X className="mr-1 h-3.5 w-3.5" />
             Reset

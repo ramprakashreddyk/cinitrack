@@ -12,7 +12,7 @@ export default async function AddMoviePage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-xl font-bold sm:text-2xl">Add Movie</h1>
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-white/15 bg-white/4 p-6 backdrop-blur-xl shadow-sm sm:p-8">
         <MovieForm
           action={addMovieAction}
           people={people}

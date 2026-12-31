@@ -173,7 +173,7 @@ function SelectField({
           <SelectValue placeholder="— None —" />
         </SelectTrigger>
         <SelectContent>
-          <div className="sticky top-0 z-10 border-b border-neutral-100 bg-white p-1.5">
+          <div className="sticky top-0 z-10 border-b border-white/10 bg-[#0b0d14]/95 p-1.5 backdrop-blur-xl">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -379,7 +379,7 @@ export function MovieForm({
   return (
     <>
       {!movie && (
-        <div className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5">
+        <div className="mb-5 rounded-xl border border-indigo-400/30 bg-indigo-500/12 p-3.5 backdrop-blur-xl">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-indigo-800">
             <Sparkles className="h-3.5 w-3.5" />
             Quick Auto-fill from TMDB
@@ -396,7 +396,7 @@ export function MovieForm({
                   void handleTmdbSearch();
                 }
               }}
-              className="h-9 bg-white text-sm"
+              className="h-9 border-white/15 bg-white/5 text-sm text-white placeholder:text-neutral-500"
             />
             <Button
               type="button"
@@ -415,13 +415,13 @@ export function MovieForm({
             </Button>
           </div>
           {tmdbHits.length > 0 && (
-            <div className="mt-2 max-h-52 divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200 bg-white">
+            <div className="mt-2 max-h-52 divide-y divide-white/10 overflow-y-auto rounded-lg border border-white/15 bg-[#0e1322]">
               {tmdbHits.map((hit) => (
                 <button
                   key={hit.tmdbId}
                   type="button"
                   onClick={() => handleTmdbAutofill(hit.tmdbId)}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-indigo-50"
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-indigo-500/15"
                 >
                   {hit.posterUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -432,7 +432,7 @@ export function MovieForm({
                     />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-neutral-900">
+                    <p className="truncate font-semibold text-white">
                       {hit.title}
                     </p>
                     <p className="text-[11px] text-neutral-500">
@@ -573,12 +573,12 @@ export function MovieForm({
         </div>
 
         {!movie && (
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-700">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-300">
             <input
               type="checkbox"
               checked={notifyFamily}
               onChange={(e) => setNotifyFamily(e.target.checked)}
-              className="h-4 w-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-white/25 bg-white/5 accent-indigo-500 focus:ring-indigo-500"
             />
             Notify family members (In-App + Push alert)
           </label>

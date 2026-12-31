@@ -233,14 +233,14 @@ export function DirectorBulkAdd({
               {rows.map((row, idx) => (
                 <div
                   key={row.key}
-                  className="grid gap-2 rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-3 sm:grid-cols-12 sm:items-center"
+                  className="grid gap-2 rounded-xl border border-white/12 bg-white/4 p-3 sm:grid-cols-12 sm:items-center"
                 >
                   <div className="sm:col-span-4">
                     <Input
                       value={row.title}
                       onChange={(e) => updateRow(row.key, { title: e.target.value })}
                       placeholder={`Movie #${idx + 1} title`}
-                      className="bg-white"
+                      className="border-white/15 bg-white/5 text-white"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -250,7 +250,7 @@ export function DirectorBulkAdd({
                       onChange={(e) =>
                         updateRow(row.key, { releaseDate: e.target.value })
                       }
-                      className="bg-white"
+                      className="border-white/15 bg-white/5 text-white"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -258,7 +258,7 @@ export function DirectorBulkAdd({
                       value={row.verdict}
                       onValueChange={(value) => updateRow(row.key, { verdict: value })}
                     >
-                      <SelectTrigger className="bg-white">
+                      <SelectTrigger className="border-white/15 bg-white/5 text-white">
                         <SelectValue placeholder="Status / Verdict" />
                       </SelectTrigger>
                       <SelectContent>
@@ -281,7 +281,7 @@ export function DirectorBulkAdd({
                         updateRow(row.key, { collection: e.target.value })
                       }
                       placeholder="Cr"
-                      className="bg-white"
+                      className="border-white/15 bg-white/5 text-white"
                     />
                     <Button
                       type="button"
@@ -328,7 +328,7 @@ export function DirectorBulkAdd({
               onChange={(e) => setJsonText(e.target.value)}
               rows={9}
               placeholder={SAMPLE_JSON}
-              className="w-full rounded-xl border border-neutral-300 bg-white p-3 font-mono text-xs text-neutral-800 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-white/15 bg-white/5 p-3 font-mono text-xs text-white outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-xs text-neutral-600">
@@ -336,7 +336,7 @@ export function DirectorBulkAdd({
                   type="checkbox"
                   checked={upsertMode}
                   onChange={(e) => setUpsertMode(e.target.checked)}
-                  className="rounded border-neutral-300"
+                  className="rounded border-white/25 bg-white/5 accent-indigo-500"
                 />
                 Update existing movies with matching titles (upsert)
               </label>

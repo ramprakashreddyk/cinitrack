@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { MovieModel } from "@/lib/db/models/movie.model";
+import { WeeklyNotificationModel } from "@/lib/db/models/notification.model";
+import { sendPushNotification } from "@/lib/push";
 import { isLoggedIn } from "@/lib/session";
 
 export async function POST(
@@ -34,6 +36,11 @@ export async function POST(
   if (!movie) {
     return NextResponse.json({ error: "Movie not found" }, { status: 404 });
   }
+
+  const prevTotal = (movie.dailyCollections ?? []).reduce(
+    (sum: number, e: { amount: number }) => sum + e.amount,
+    0
+  );
 
   if (body.targetCollection !== undefined) {
     if (body.targetCollection === null || body.targetCollection === "") {
@@ -95,6 +102,49 @@ export async function POST(
   const achievedCollection = sorted.length
     ? sorted.reduce((sum, e) => sum + e.amount, 0)
     : null;
+
+  // Send family milestone alert when crossing 100% Breakeven or 150% Blockbuster
+  const targetVal = movie.targetCollection ?? 0;
+  if (targetVal > 0 && achievedCollection != null) {
+    const prevPct = (prevTotal / targetVal) * 100;
+    const newPct = (achievedCollection / targetVal) * 100;
+    const tier =
+      prevPct < 150 && newPct >= 150
+        ? 150
+        : prevPct < 100 && newPct >= 100
+          ? 100
+          : null;
+
+    if (tier != null) {
+      const milestoneKey = `milestone-${id}-${tier}`;
+      const alreadySent = await WeeklyNotificationModel.exists({
+        weekKey: milestoneKey,
+      });
+      if (!alreadySent) {
+        const title =
+          tier === 150
+            ? `🔥 Blockbuster: ${movie.title}!`
+            : `🎉 Breakeven Hit: ${movie.title}!`;
+        const body =
+          tier === 150
+            ? `${movie.title} crossed ₹${achievedCollection.toFixed(1)} Cr (${Math.round(newPct)}% of ₹${targetVal} Cr target)!`
+            : `${movie.title} recovered ₹${achievedCollection.toFixed(1)} Cr and crossed its ₹${targetVal} Cr breakeven!`;
+        await WeeklyNotificationModel.create({
+          title,
+          body,
+          url: `/movies/${id}`,
+          weekKey: milestoneKey,
+          type: "milestone",
+          movieCount: 1,
+          adminOnly: false,
+        });
+        await sendPushNotification(
+          { title, body, url: `/movies/${id}`, tag: milestoneKey },
+          "all"
+        ).catch(() => {});
+      }
+    }
+  }
 
   revalidatePath("/");
   revalidatePath("/movies");

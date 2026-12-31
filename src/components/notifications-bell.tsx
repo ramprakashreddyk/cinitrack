@@ -301,10 +301,10 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
         size="icon"
         onClick={handleToggleOpen}
         aria-label="Weekly Notifications"
-        className="relative h-9 w-9 rounded-full text-neutral-600 hover:bg-indigo-50 hover:text-indigo-700"
+        className="relative h-9 w-9 rounded-full text-neutral-300 hover:bg-white/10 hover:text-white"
       >
         {pushEnabled ? (
-          <BellRing className="h-4 w-4 text-indigo-600" />
+          <BellRing className="h-4 w-4 text-cyan-400" />
         ) : (
           <Bell className="h-4 w-4" />
         )}
@@ -327,13 +327,28 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
               </p>
             </div>
             <div className="flex items-center gap-1.5">
+              {notifications.length > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const newest = notifications[0]?.createdAt ?? new Date().toISOString();
+                    localStorage.setItem(LAST_SEEN_STORAGE_KEY, newest);
+                    setUnreadCount(0);
+                  }}
+                  className="h-7 rounded-full px-2.5 text-[11px] text-neutral-300 hover:bg-white/10 hover:text-white"
+                >
+                  Mark read
+                </Button>
+              )}
               {installPrompt && (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={handleInstallApp}
-                  className="h-7 rounded-full border-indigo-200 bg-indigo-50 px-2.5 text-xs text-indigo-700 hover:bg-indigo-100"
+                  className="h-7 rounded-full border-cyan-400/40 bg-indigo-500/20 px-2.5 text-xs text-cyan-200 hover:bg-indigo-500/30"
                 >
                   <Download className="mr-1 h-3 w-3" />
                   Install

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { Clock, Flame, Star } from "lucide-react";
 import { LivePulseDot } from "@/components/motion-primitives";
 import { formatCrore, formatDate } from "@/lib/format";
@@ -71,6 +71,13 @@ export function HomeSpotlightCarousel({
   loggedIn: boolean;
 }) {
   const [index, setIndex] = useState(0);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const backdropY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+
   if (movies.length === 0) return null;
 
   const current = movies[index % movies.length];
@@ -88,17 +95,19 @@ export function HomeSpotlightCarousel({
       />
 
       <div
+        ref={heroRef}
         className={`relative -mx-3.5 overflow-hidden border-y bg-white/4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl transition-colors duration-700 sm:mx-0 sm:rounded-3xl sm:border sm:shadow-2xl sm:shadow-indigo-950/40 ${mood.border}`}
       >
-      {/* Full-Bleed Morphing Backdrop */}
+      {/* Full-Bleed Morphing Backdrop with Scroll Parallax */}
+      <motion.div style={{ y: backdropY }} className="pointer-events-none absolute inset-0">
       <AnimatePresence mode="wait">
         {current.backdropUrl ? (
           <motion.img
             key={`backdrop-${current.id}`}
             src={current.backdropUrl}
             alt=""
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 0.45, scale: 1 }}
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{ opacity: 0.45, scale: 1.02 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 h-full w-full object-cover"
@@ -114,6 +123,7 @@ export function HomeSpotlightCarousel({
           />
         )}
       </AnimatePresence>
+      </motion.div>
       <div className="absolute inset-0 bg-linear-to-r from-[#09090B] via-[#09090B]/75 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-t from-[#09090B] via-[#09090B]/25 to-transparent" />
 

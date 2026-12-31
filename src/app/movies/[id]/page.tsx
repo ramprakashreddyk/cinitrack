@@ -21,6 +21,7 @@ import { formatCrore, formatDate, getVerdictBadge } from "@/lib/format";
 import { paginateArray, parsePageParam } from "@/lib/pagination";
 import { CollectionBar } from "@/components/collection-bar";
 import { FamilyPoll } from "@/components/family-poll";
+import { AnimatedVerticalBar } from "@/components/motion-primitives";
 import { MovieDetailTabs } from "@/components/movie-detail-tabs";
 import { PaginationControls } from "@/components/pagination-controls";
 import { QuickCollectionModal } from "@/components/quick-collection-modal";
@@ -410,7 +411,7 @@ export default async function MovieDetailPage({
 
                 {chronological.length > 1 && maxDailyAmount > 0 && (
                   <div className="no-scrollbar mb-5 flex items-end gap-1.5 overflow-x-auto rounded-xl border border-white/10 bg-black/25 p-3">
-                    {chronological.slice(0, 20).map((entry) => {
+                    {chronological.slice(0, 20).map((entry, idx) => {
                       const heightPct = Math.max(
                         10,
                         Math.round((entry.amount / maxDailyAmount) * 100)
@@ -432,13 +433,14 @@ export default async function MovieDetailPage({
                             {entry.amount}
                           </span>
                           <div className="flex h-20 w-full items-end justify-center">
-                            <div
+                            <AnimatedVerticalBar
+                              heightPct={heightPct}
+                              index={idx}
                               className={`w-full max-w-6 rounded-t-md ${
                                 isWeekend
                                   ? "bg-linear-to-t from-amber-500 to-amber-300"
                                   : "bg-linear-to-t from-indigo-600 to-cyan-400"
                               }`}
-                              style={{ height: `${heightPct}%` }}
                             />
                           </div>
                           <span className="text-[9px] font-medium text-neutral-400">

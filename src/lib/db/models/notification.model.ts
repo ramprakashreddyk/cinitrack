@@ -1,6 +1,10 @@
 import { Schema, model, models, type HydratedDocument } from "mongoose";
 
-export type NotificationType = "weekly-digest" | "new-releases" | "admin-review";
+export type NotificationType =
+  | "weekly-digest"
+  | "new-releases"
+  | "admin-review"
+  | "milestone";
 
 export interface WeeklyNotificationAttributes {
   title: string;
@@ -23,7 +27,7 @@ const weeklyNotificationSchema = new Schema<WeeklyNotificationAttributes>(
     weekKey: { type: String, required: true, index: true },
     type: {
       type: String,
-      enum: ["weekly-digest", "new-releases", "admin-review"],
+      enum: ["weekly-digest", "new-releases", "admin-review", "milestone"],
       default: "weekly-digest",
     },
     movieCount: { type: Number, default: 0 },

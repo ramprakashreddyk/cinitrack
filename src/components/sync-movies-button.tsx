@@ -56,7 +56,7 @@ export function SyncMoviesButton() {
         {syncing ? "Syncing..." : "Sync TMDB"}
       </Button>
       {resultMsg && (
-        <span className="text-xs font-medium text-emerald-700">
+        <span className="text-xs font-medium text-emerald-400">
           {resultMsg}
         </span>
       )}

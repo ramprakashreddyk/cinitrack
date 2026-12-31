@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Award, Crown, Medal, Trophy } from "lucide-react";
 import { extractAvailableMonths, getAllMovies, type Movie } from "@/lib/movies";
+import { isLoggedIn } from "@/lib/session";
 import {
   formatMonthLabel,
   getMonthKey,
@@ -18,6 +19,7 @@ import { ExportCsvButton } from "@/components/export-csv-button";
 import { LeaderboardFilters } from "@/components/leaderboard-filters";
 import { FadeInSection, LivePulseDot } from "@/components/motion-primitives";
 import { PaginationControls } from "@/components/pagination-controls";
+import { QuickCollectionModal } from "@/components/quick-collection-modal";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -108,7 +110,7 @@ export default async function LeaderboardPage({
   const status = VALID_STATUSES.has(rawStatus) ? rawStatus : "all";
   const page = parsePageParam(resolved.page);
 
-  const allMovies = await getAllMovies();
+  const [allMovies, loggedIn] = await Promise.all([getAllMovies(), isLoggedIn()]);
   const availableMonths = extractAvailableMonths(allMovies);
   const monthOptions = availableMonths.map((value) => ({
     value,
@@ -174,7 +176,7 @@ export default async function LeaderboardPage({
       />
 
       {contenders.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-10 text-center text-sm text-neutral-500">
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-10 text-center text-sm text-neutral-400">
           No movies with logged revenue match these filters yet.
         </p>
       ) : (
@@ -304,10 +306,21 @@ export default async function LeaderboardPage({
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-4 pl-11 sm:flex-col sm:items-end sm:gap-0.5 sm:pl-0">
-                      <span className="text-base font-bold text-emerald-400">
-                        {formatMetricValue(entry, metric)}
-                      </span>
+                    <div className="flex shrink-0 items-center justify-between gap-3 pl-11 sm:flex-col sm:items-end sm:gap-1 sm:pl-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-base font-bold text-emerald-400">
+                          {formatMetricValue(entry, metric)}
+                        </span>
+                        {loggedIn && (
+                          <QuickCollectionModal
+                            movieId={entry.movie.id}
+                            movieTitle={entry.movie.title}
+                            releaseDate={entry.movie.releaseDate}
+                            targetCollection={entry.movie.targetCollection}
+                            dailyCollections={entry.movie.dailyCollections}
+                          />
+                        )}
+                      </div>
                       <span className="text-xs text-neutral-500">
                         {rank === 1
                           ? "Leader"

@@ -167,7 +167,7 @@ export function MovieCompare({ movies }: { movies: ComparableMovie[] }) {
               value={selectedIds[slot]}
               onValueChange={(value) => setSlot(slot, value)}
             >
-              <SelectTrigger className="bg-white">
+              <SelectTrigger className="border-white/15 bg-white/5 text-white">
                 <SelectValue placeholder="Select a movie" />
               </SelectTrigger>
               <SelectContent>
