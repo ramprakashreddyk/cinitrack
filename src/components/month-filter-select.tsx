@@ -46,7 +46,7 @@ export function MonthFilterSelect({
   return (
     <Select value={selectedMonth} onValueChange={handleChange}>
       <SelectTrigger
-        className="w-full bg-white focus:ring-indigo-500 sm:w-48"
+        className="w-full border-white/15 bg-white/5 text-white focus:ring-indigo-500 sm:w-48"
         aria-label="Filter by month"
       >
         <SelectValue placeholder="Select month" />

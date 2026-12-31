@@ -316,13 +316,13 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
       </Button>
 
       {open && (
-        <div className="fixed left-3 right-3 top-16 z-50 rounded-2xl border border-neutral-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-96">
-          <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
+        <div className="fixed left-3 right-3 top-16 z-50 rounded-2xl border border-white/15 bg-[#121521]/95 text-white shadow-2xl backdrop-blur-2xl sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-96">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
             <div>
-              <h3 className="text-sm font-semibold text-neutral-900">
+              <h3 className="text-sm font-semibold text-white">
                 Weekly Updates
               </h3>
-              <p className="text-[11px] text-neutral-500">
+              <p className="text-[11px] text-neutral-400">
                 New releases &amp; family alerts
               </p>
             </div>
@@ -365,28 +365,28 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
           </div>
 
           {isIosSafariTip && !installPrompt && (
-            <div className="border-b border-neutral-100 bg-indigo-50/50 px-4 py-2 text-[11px] text-indigo-800">
+            <div className="border-b border-white/10 bg-indigo-500/15 px-4 py-2 text-[11px] text-indigo-200">
               iPhone App: tap <strong>Share → Add to Home Screen</strong> to install &amp; enable Push.
             </div>
           )}
 
           {statusMessage && (
-            <div className="border-b border-neutral-100 bg-indigo-50/70 px-4 py-2 text-xs text-indigo-800">
+            <div className="border-b border-white/10 bg-indigo-500/20 px-4 py-2 text-xs text-indigo-200">
               {statusMessage}
             </div>
           )}
 
           {/* This Week's Lineup Summary */}
           {thisWeekMovies.length > 0 && (
-            <div className="border-b border-neutral-100 bg-neutral-50/70 px-4 py-2.5">
+            <div className="border-b border-white/10 bg-white/4 px-4 py-2.5">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                   This Week ({thisWeekMovies.length})
                 </span>
                 <Link
                   href="/movies?status=upcoming"
                   onClick={() => setOpen(false)}
-                  className="text-[11px] font-medium text-indigo-600 hover:underline"
+                  className="text-[11px] font-medium text-cyan-400 hover:underline"
                 >
                   View all
                 </Link>
@@ -397,7 +397,7 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
                     key={m.id}
                     href={`/movies/${m.id}`}
                     onClick={() => setOpen(false)}
-                    className="rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:border-indigo-300 hover:text-indigo-700"
+                    className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-neutral-200 hover:border-cyan-400/50 hover:text-white"
                   >
                     {m.title}
                   </Link>
@@ -407,9 +407,9 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
           )}
 
           {/* Notifications Feed */}
-          <div className="max-h-72 divide-y divide-neutral-100 overflow-y-auto">
+          <div className="max-h-72 divide-y divide-white/10 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-neutral-500">
+              <div className="px-4 py-6 text-center text-xs text-neutral-400">
                 No weekly alerts yet.
               </div>
             ) : (
@@ -418,23 +418,23 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
                   key={n.id}
                   href={n.url || "/"}
                   onClick={() => setOpen(false)}
-                  className="block px-4 py-3 transition-colors hover:bg-neutral-50"
+                  className="block px-4 py-3 transition-colors hover:bg-white/5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-semibold text-neutral-900">
+                    <p className="text-xs font-semibold text-white">
                       {n.title}
                     </p>
                     {n.adminOnly && (
                       <Badge
                         variant="secondary"
-                        className="shrink-0 text-[10px]"
+                        className="shrink-0 bg-white/10 text-[10px] text-neutral-200"
                       >
                         Admin
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-neutral-600">{n.body}</p>
-                  <p className="mt-1 text-[10px] text-neutral-400">
+                  <p className="mt-0.5 text-xs text-neutral-300">{n.body}</p>
+                  <p className="mt-1 text-[10px] text-neutral-500">
                     {new Date(n.createdAt).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
@@ -448,11 +448,11 @@ export function NotificationsBell({ loggedIn }: { loggedIn: boolean }) {
           </div>
 
           {loggedIn && (
-            <div className="flex items-center justify-between gap-2 border-t border-neutral-100 bg-neutral-50/70 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-white/4 px-4 py-2.5">
               <Link
                 href="/movies?import=1"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-cyan-400 hover:underline"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Import This Week

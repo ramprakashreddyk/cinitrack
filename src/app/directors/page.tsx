@@ -31,11 +31,11 @@ export default async function DirectorsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
-          <Clapperboard className="h-6 w-6 text-indigo-600" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-white sm:text-2xl">
+          <Clapperboard className="h-6 w-6 text-indigo-400" />
           Directors &amp; Filmographies ({filtered.length})
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-400">
           Explore each director&apos;s complete filmography, hit rate, and upcoming
           releases.
         </p>
@@ -46,7 +46,7 @@ export default async function DirectorsPage({
           name="q"
           defaultValue={query}
           placeholder="Search director name..."
-          className="bg-white focus-visible:ring-indigo-500"
+          className="border-white/15 bg-white/5 text-white placeholder:text-neutral-500 focus-visible:ring-indigo-500"
         />
         <Button type="submit" variant="secondary">
           Search
@@ -65,28 +65,28 @@ export default async function DirectorsPage({
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {paged.items.map((director) => (
               <Link key={director.id} href={`/directors/${director.id}`}>
-                <Card className="h-full transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
-                  <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+                <Card className="h-full border-white/10 bg-[#121521]/90 transition-all hover:-translate-y-0.5 hover:border-indigo-400/50">
+                  <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="truncate text-lg font-semibold text-neutral-900">
+                      <h2 className="truncate text-base font-semibold text-white sm:text-lg">
                         {director.name}
                       </h2>
                       {director.hitRatePercent != null && (
                         <Badge
                           variant="outline"
-                          className="shrink-0 border-emerald-200 bg-emerald-50 text-xs text-emerald-700"
+                          className="shrink-0 border-emerald-400/40 bg-emerald-500/20 text-xs text-emerald-300"
                         >
                           {director.hitRatePercent}% Hits
                         </Badge>
                       )}
                     </div>
 
-                    <div className="space-y-1 text-sm text-neutral-500">
+                    <div className="space-y-1 text-sm text-neutral-400">
                       <p>
-                        <span className="font-semibold text-neutral-800">
+                        <span className="font-semibold text-white">
                           {director.totalMovies}
                         </span>{" "}
                         {director.totalMovies === 1 ? "movie" : "movies"} tracked

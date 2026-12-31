@@ -14,6 +14,7 @@ import {
   LogIn,
   LogOut,
   PlusCircle,
+  Sparkles,
   Trophy,
   Users,
 } from "lucide-react";
@@ -50,6 +51,7 @@ export function MobileBottomNav({
   const moreActive =
     isActive("/compare") ||
     isActive("/calendar") ||
+    isActive("/recap") ||
     isActive("/people") ||
     isActive("/production-houses") ||
     isActive("/studios");
@@ -57,7 +59,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-6px_rgba(0,0,0,0.08)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[#0b0d14]/70 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-6px_rgba(0,0,0,0.5)] backdrop-blur-2xl md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {tabs.map((tab) => {
@@ -70,13 +72,13 @@ export function MobileBottomNav({
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
                 active
-                  ? "text-indigo-600"
-                  : "text-neutral-500 active:text-neutral-900"
+                  ? "text-indigo-400"
+                  : "text-neutral-400 active:text-white"
               }`}
             >
               <span
                 className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  active ? "bg-indigo-50 text-indigo-600" : ""
+                  active ? "bg-indigo-500/20 text-indigo-300" : ""
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -91,12 +93,12 @@ export function MobileBottomNav({
             <button
               type="button"
               className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
-                moreActive ? "text-indigo-600" : "text-neutral-500"
+                moreActive ? "text-indigo-400" : "text-neutral-400"
               }`}
             >
               <span
                 className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  moreActive ? "bg-indigo-50 text-indigo-600" : ""
+                  moreActive ? "bg-indigo-500/20 text-indigo-300" : ""
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -114,11 +116,11 @@ export function MobileBottomNav({
                 onClick={() => setMoreOpen(false)}
                 className={`flex items-center gap-2.5 rounded-xl border p-3 text-sm font-medium transition-colors ${
                   isActive("/compare")
-                    ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                    : "border-neutral-200 hover:bg-neutral-50"
+                    ? "border-indigo-400/50 bg-indigo-500/20 text-white"
+                    : "border-white/15 bg-white/4 text-neutral-200 hover:bg-white/10"
                 }`}
               >
-                <GitCompareArrows className="h-4 w-4 text-indigo-600" />
+                <GitCompareArrows className="h-4 w-4 text-cyan-400" />
                 Compare
               </Link>
               <Link
@@ -126,12 +128,24 @@ export function MobileBottomNav({
                 onClick={() => setMoreOpen(false)}
                 className={`flex items-center gap-2.5 rounded-xl border p-3 text-sm font-medium transition-colors ${
                   isActive("/calendar")
-                    ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                    : "border-neutral-200 hover:bg-neutral-50"
+                    ? "border-indigo-400/50 bg-indigo-500/20 text-white"
+                    : "border-white/15 bg-white/4 text-neutral-200 hover:bg-white/10"
                 }`}
               >
-                <CalendarDays className="h-4 w-4 text-indigo-600" />
+                <CalendarDays className="h-4 w-4 text-cyan-400" />
                 Calendar
+              </Link>
+              <Link
+                href="/recap"
+                onClick={() => setMoreOpen(false)}
+                className={`col-span-2 flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-colors ${
+                  isActive("/recap")
+                    ? "border-cyan-400/50 bg-cyan-500/20 text-white"
+                    : "border-indigo-400/35 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
+                }`}
+              >
+                <Sparkles className="h-4 w-4 text-cyan-300" />
+                Box Office Wrapped
               </Link>
 
               {loggedIn && (
@@ -149,11 +163,11 @@ export function MobileBottomNav({
                     onClick={() => setMoreOpen(false)}
                     className={`flex items-center gap-2.5 rounded-xl border p-3 text-sm font-medium transition-colors ${
                       isActive("/people")
-                        ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                        : "border-neutral-200 hover:bg-neutral-50"
+                        ? "border-indigo-400/50 bg-indigo-500/20 text-white"
+                        : "border-white/15 bg-white/4 text-neutral-200 hover:bg-white/10"
                     }`}
                   >
-                    <Users className="h-4 w-4 text-indigo-600" />
+                    <Users className="h-4 w-4 text-cyan-400" />
                     People
                   </Link>
                   <Link
@@ -161,23 +175,23 @@ export function MobileBottomNav({
                     onClick={() => setMoreOpen(false)}
                     className={`flex items-center gap-2.5 rounded-xl border p-3 text-sm font-medium transition-colors ${
                       isActive("/production-houses")
-                        ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                        : "border-neutral-200 hover:bg-neutral-50"
+                        ? "border-indigo-400/50 bg-indigo-500/20 text-white"
+                        : "border-white/15 bg-white/4 text-neutral-200 hover:bg-white/10"
                     }`}
                   >
-                    <Building2 className="h-4 w-4 text-indigo-600" />
+                    <Building2 className="h-4 w-4 text-cyan-400" />
                     Studios
                   </Link>
                 </>
               )}
             </div>
 
-            <div className="border-t border-neutral-100 pt-3">
+            <div className="border-t border-white/10 pt-3">
               {loggedIn ? (
                 <form action={logoutAction}>
                   <button
                     type="submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 p-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-sm font-medium text-neutral-200 hover:bg-white/10 hover:text-white"
                   >
                     <LogOut className="h-4 w-4" />
                     Logout

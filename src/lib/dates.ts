@@ -110,3 +110,55 @@ export function getDayNumberFromRelease(
   const diffDays = Math.round((entUtc - relUtc) / (1000 * 60 * 60 * 24));
   return diffDays >= 0 ? diffDays + 1 : null;
 }
+
+export function getFestivalWindow(date: Date): {
+  label: string;
+  badgeClass: string;
+} | null {
+  const month = date.getUTCMonth() + 1; // 1..12
+  const day = date.getUTCDate();
+
+  if (month === 1 && day >= 10 && day <= 17) {
+    return {
+      label: "Sankranthi / Pongal",
+      badgeClass: "border-amber-300 bg-amber-50 text-amber-800",
+    };
+  }
+  if (month === 1 && day >= 23 && day <= 28) {
+    return {
+      label: "Republic Day Weekend",
+      badgeClass: "border-orange-300 bg-orange-50 text-orange-800",
+    };
+  }
+  if ((month === 4 && day >= 15) || month === 5) {
+    return {
+      label: "Summer Holiday",
+      badgeClass: "border-yellow-300 bg-yellow-50 text-yellow-800",
+    };
+  }
+  if (month === 8 && day >= 12 && day <= 18) {
+    return {
+      label: "Independence Day",
+      badgeClass: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    };
+  }
+  if (month === 10 && day >= 10 && day <= 25) {
+    return {
+      label: "Dussehra Window",
+      badgeClass: "border-rose-300 bg-rose-50 text-rose-800",
+    };
+  }
+  if ((month === 10 && day >= 28) || (month === 11 && day <= 15)) {
+    return {
+      label: "Diwali Window",
+      badgeClass: "border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800",
+    };
+  }
+  if ((month === 12 && day >= 20) || (month === 1 && day <= 2)) {
+    return {
+      label: "Christmas / New Year",
+      badgeClass: "border-indigo-300 bg-indigo-50 text-indigo-800",
+    };
+  }
+  return null;
+}

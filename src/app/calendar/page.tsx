@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { CalendarDays, Flame } from "lucide-react";
+import { CalendarDays, Flame, Sparkles } from "lucide-react";
 import { extractAvailableMonths, getAllMovies, type Movie } from "@/lib/movies";
 import { isLoggedIn } from "@/lib/session";
-import { formatMonthLabel, getCurrentMonthKey, getMonthKey } from "@/lib/dates";
-import { formatDate } from "@/lib/format";
+import {
+  formatMonthLabel,
+  getCurrentMonthKey,
+  getFestivalWindow,
+  getMonthKey,
+} from "@/lib/dates";
 import { parseStringParam } from "@/lib/pagination";
 import { MonthFilterSelect } from "@/components/month-filter-select";
-import { MovieCard } from "@/components/movie-card";
+import { TrailerModal } from "@/components/trailer-modal";
 import { Badge } from "@/components/ui/badge";
 
 export default async function CalendarPage({
@@ -15,7 +19,7 @@ export default async function CalendarPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const resolved = await searchParams;
-  const [movies, loggedIn] = await Promise.all([getAllMovies(), isLoggedIn()]);
+  const [movies] = await Promise.all([getAllMovies(), isLoggedIn()]);
 
   const now = new Date();
   const availableMonths = extractAvailableMonths(movies);
@@ -56,13 +60,13 @@ export default async function CalendarPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
-            <CalendarDays className="h-6 w-6 text-indigo-600" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-white sm:text-2xl">
+            <CalendarDays className="h-6 w-6 text-indigo-400" />
             Release &amp; Clash Calendar
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-400">
             Track release dates in{" "}
-            <span className="font-medium text-neutral-800">
+            <span className="font-medium text-white">
               {formatMonthLabel(selectedMonth)}
             </span>{" "}
             and spot same-day box office clashes.
@@ -89,50 +93,121 @@ export default async function CalendarPage({
       </div>
 
       {dateGroups.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-10 text-center text-sm text-neutral-500">
+        <div className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-10 text-center text-sm text-neutral-400">
           No movies scheduled for {formatMonthLabel(selectedMonth)}.{" "}
-          <Link href="/movies" className="text-indigo-600 hover:underline">
+          <Link href="/movies" className="text-indigo-400 hover:underline">
             Browse all movies
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {dateGroups.map(([dateKey, group]) => {
             const isClash = group.movies.length > 1;
+            const festival = getFestivalWindow(group.date);
+            const dayNum = group.date.toLocaleDateString("en-IN", {
+              day: "2-digit",
+              timeZone: "UTC",
+            });
+            const monthShort = group.date
+              .toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })
+              .toUpperCase();
+            const weekdayShort = group.date
+              .toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })
+              .toUpperCase();
+
             return (
               <section
                 key={dateKey}
-                className={`rounded-2xl border p-5 shadow-sm ${
+                className={`relative flex overflow-hidden rounded-2xl border backdrop-blur-xl ${
                   isClash
-                    ? "border-rose-200 bg-rose-50/35"
-                    : "border-neutral-200/80 bg-white/80"
+                    ? "border-rose-400/35 bg-rose-950/15"
+                    : "border-white/15 bg-white/4"
                 }`}
               >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="text-base font-bold text-neutral-900 sm:text-lg">
-                      {formatDate(group.date)}
-                    </h2>
-                    <Badge variant="secondary" className="text-xs">
-                      {group.movies.length}{" "}
-                      {group.movies.length === 1 ? "release" : "releases"}
-                    </Badge>
-                  </div>
-                  {isClash && (
-                    <Badge
-                      variant="outline"
-                      className="border-rose-300 bg-rose-100 text-xs text-rose-800"
-                    >
-                      <Flame className="mr-1 h-3 w-3" />
-                      Box Office Clash
-                    </Badge>
-                  )}
+                {/* Left Ticket-Stub Date Stamp */}
+                <div className="relative flex w-20 shrink-0 flex-col items-center justify-center border-r border-dashed border-white/20 px-2 py-4 text-center sm:w-24">
+                  <span className="text-[10px] font-bold tracking-widest text-cyan-300">
+                    {weekdayShort}
+                  </span>
+                  <span className="text-2xl font-black leading-none text-white sm:text-3xl">
+                    {dayNum}
+                  </span>
+                  <span className="mt-0.5 text-[11px] font-bold tracking-wider text-neutral-400">
+                    {monthShort}
+                  </span>
+                  {/* Ticket Notches */}
+                  <span className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-[#0b0d14]" />
+                  <span className="absolute -bottom-2 -right-2 h-4 w-4 rounded-full bg-[#0b0d14]" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                  {group.movies.map((movie) => (
-                    <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
-                  ))}
+                {/* Right Ticket Body */}
+                <div className="min-w-0 flex-1 space-y-3 p-3.5 sm:p-4">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {festival && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-400/40 bg-amber-500/15 text-[10px] text-amber-300"
+                      >
+                        <Sparkles className="mr-1 h-3 w-3" />
+                        {festival.label}
+                      </Badge>
+                    )}
+                    {isClash && (
+                      <Badge
+                        variant="outline"
+                        className="border-rose-400/40 bg-rose-500/20 text-[10px] text-rose-300"
+                      >
+                        <Flame className="mr-1 h-3 w-3" />
+                        Clash ({group.movies.length})
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="divide-y divide-white/10">
+                    {group.movies.map((movie) => (
+                      <div
+                        key={movie.id}
+                        className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                      >
+                        <Link
+                          href={`/movies/${movie.id}`}
+                          className="flex min-w-0 flex-1 items-center gap-3"
+                        >
+                          <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-neutral-900">
+                            {movie.posterUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={movie.posterUrl}
+                                alt={movie.title}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-indigo-950 text-[10px] font-bold text-white">
+                                {movie.title.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-white hover:text-cyan-300">
+                              {movie.title}
+                            </p>
+                            <p className="truncate text-xs text-neutral-400">
+                              {[movie.language, movie.director]
+                                .filter(Boolean)
+                                .join(" • ") || "Details →"}
+                            </p>
+                          </div>
+                        </Link>
+                        {movie.trailerKey && (
+                          <TrailerModal
+                            trailerKey={movie.trailerKey}
+                            movieTitle={movie.title}
+                            variant="icon"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
             );

@@ -157,12 +157,12 @@ export function DirectorBulkAdd({
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-400/30 bg-indigo-500/10 p-4 backdrop-blur-xl">
         <div>
-          <p className="text-sm font-semibold text-neutral-900">
+          <p className="text-sm font-semibold text-white">
             Build {directorName}&apos;s Filmography
           </p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-400">
             Log multiple movies via rows or paste a JSON array of movie objects.
           </p>
         </div>
@@ -179,16 +179,16 @@ export function DirectorBulkAdd({
   }
 
   return (
-    <Card className="border-indigo-200">
+    <Card className="border-white/15 bg-white/4 backdrop-blur-xl">
       <CardContent className="space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-neutral-900">
+            <h2 className="text-base font-semibold text-white">
               Bulk Add Movies for {directorName}
             </h2>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-400">
               Endpoint:{" "}
-              <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px]">
+              <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-neutral-200">
                 POST /api/directors/{directorId}/movies
               </code>
             </p>

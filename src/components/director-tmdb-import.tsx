@@ -153,7 +153,8 @@ export function DirectorTmdbImport({
           className="rounded-full border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100"
         >
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-          Import Filmography (TMDB)
+          <span className="sm:hidden">Import TMDB</span>
+          <span className="hidden sm:inline">Import Filmography (TMDB)</span>
         </Button>
       </DialogTrigger>
 

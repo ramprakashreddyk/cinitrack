@@ -3,33 +3,33 @@
 :root {
   --radius: 0.75rem;
 
-  --background: var(--color-white);
-  --foreground: var(--color-neutral-900);
+  --background: #0b0d14;
+  --foreground: #f4f4f5;
 
-  --card: var(--color-white);
-  --card-foreground: var(--color-neutral-900);
+  --card: #121521;
+  --card-foreground: #f4f4f5;
 
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-neutral-900);
+  --popover: #151928;
+  --popover-foreground: #f4f4f5;
 
-  --primary: var(--color-indigo-600);
-  --primary-foreground: var(--color-white);
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
 
-  --secondary: var(--color-neutral-100);
-  --secondary-foreground: var(--color-neutral-900);
+  --secondary: #1b2033;
+  --secondary-foreground: #e5e7eb;
 
-  --muted: var(--color-neutral-100);
-  --muted-foreground: var(--color-neutral-500);
+  --muted: #1b2033;
+  --muted-foreground: #9ca3af;
 
-  --accent: var(--color-indigo-50);
-  --accent-foreground: var(--color-indigo-700);
+  --accent: rgba(99, 102, 241, 0.16);
+  --accent-foreground: #c7d2fe;
 
-  --destructive: var(--color-red-600);
-  --destructive-foreground: var(--color-white);
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  --border: var(--color-neutral-200);
-  --input: var(--color-neutral-300);
-  --ring: var(--color-indigo-500);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #818cf8;
 }
 
 @theme inline {
@@ -71,4 +71,12 @@ html {
 
 ::selection {
   background-color: color-mix(in srgb, var(--color-indigo-500) 25%, transparent);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

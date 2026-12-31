@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flame, ThumbsUp, Tv } from "lucide-react";
-import type { FamilyVotes } from "@/lib/db/models/movie.model";
+import { CheckCircle2, Flame, Ticket, ThumbsUp, Tv } from "lucide-react";
+import type { FamilyVotes, FamilyWatchStatus } from "@/lib/db/models/movie.model";
 
 type VoteChoice = "mustWatch" | "good" | "waitOtt";
+type WatchStatusChoice = "watched" | "planning";
 
 const STORAGE_PREFIX = "cinetrack_vote_";
+const WATCH_STORAGE_PREFIX = "cinetrack_watch_";
 
 const OPTIONS: {
   key: VoteChoice;
@@ -18,31 +20,35 @@ const OPTIONS: {
     key: "mustWatch",
     label: "Must Watch",
     icon: Flame,
-    activeClass: "border-rose-300 bg-rose-50 text-rose-700",
+    activeClass: "border-rose-400/50 bg-rose-500/20 text-rose-300",
   },
   {
     key: "good",
     label: "Good",
     icon: ThumbsUp,
-    activeClass: "border-emerald-300 bg-emerald-50 text-emerald-700",
+    activeClass: "border-emerald-400/50 bg-emerald-500/20 text-emerald-300",
   },
   {
     key: "waitOtt",
     label: "Wait for OTT",
     icon: Tv,
-    activeClass: "border-indigo-300 bg-indigo-50 text-indigo-700",
+    activeClass: "border-indigo-400/50 bg-indigo-500/20 text-indigo-300",
   },
 ];
 
 export function FamilyPoll({
   movieId,
   initialVotes,
+  initialStatus = { watched: 0, planning: 0 },
 }: {
   movieId: string;
   initialVotes: FamilyVotes;
+  initialStatus?: FamilyWatchStatus;
 }) {
   const [votes, setVotes] = useState<FamilyVotes>(initialVotes);
   const [myChoice, setMyChoice] = useState<VoteChoice | null>(null);
+  const [watchStatus, setWatchStatus] = useState<FamilyWatchStatus>(initialStatus);
+  const [myWatch, setMyWatch] = useState<WatchStatusChoice | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -50,6 +56,10 @@ export function FamilyPoll({
       const saved = localStorage.getItem(`${STORAGE_PREFIX}${movieId}`);
       if (saved === "mustWatch" || saved === "good" || saved === "waitOtt") {
         setMyChoice(saved);
+      }
+      const savedWatch = localStorage.getItem(`${WATCH_STORAGE_PREFIX}${movieId}`);
+      if (savedWatch === "watched" || savedWatch === "planning") {
+        setMyWatch(savedWatch);
       }
     }, 0);
     return () => clearTimeout(t);
@@ -78,16 +88,79 @@ export function FamilyPoll({
     }
   }
 
+  async function handleWatchToggle(choice: WatchStatusChoice) {
+    if (submitting) return;
+    setSubmitting(true);
+    const nextChoice = myWatch === choice ? null : choice;
+    try {
+      const res = await fetch(`/api/movies/${movieId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextChoice, previousStatus: myWatch }),
+      });
+      const data = (await res.json()) as { familyStatus?: FamilyWatchStatus };
+      if (res.ok && data.familyStatus) {
+        setWatchStatus(data.familyStatus);
+        setMyWatch(nextChoice);
+        if (nextChoice) {
+          localStorage.setItem(`${WATCH_STORAGE_PREFIX}${movieId}`, nextChoice);
+        } else {
+          localStorage.removeItem(`${WATCH_STORAGE_PREFIX}${movieId}`);
+        }
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <div className="rounded-xl border border-neutral-200/80 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-neutral-900">
-          Family Verdict Poll
-        </h3>
-        <span className="text-xs text-neutral-500">
-          {totalVotes} {totalVotes === 1 ? "vote" : "votes"}
-        </span>
+    <div className="space-y-4 rounded-2xl border border-white/15 bg-white/4 p-4 text-neutral-100 backdrop-blur-xl">
+      {/* Watched / Going Soon Toggle */}
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-white">
+            Family Watch Status
+          </h3>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => handleWatchToggle("watched")}
+            className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+              myWatch === "watched"
+                ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400"
+                : "border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
+            }`}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Watched ({watchStatus.watched})
+          </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => handleWatchToggle("planning")}
+            className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+              myWatch === "planning"
+                ? "border-amber-400/50 bg-amber-500/20 text-amber-300 ring-1 ring-amber-400"
+                : "border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
+            }`}
+          >
+            <Ticket className="h-3.5 w-3.5" />
+            Going Soon ({watchStatus.planning})
+          </button>
+        </div>
       </div>
+
+      <div className="border-t border-white/10 pt-3">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-white">
+            Family Verdict Poll
+          </h3>
+          <span className="text-xs text-neutral-400">
+            {totalVotes} {totalVotes === 1 ? "vote" : "votes"}
+          </span>
+        </div>
 
       <div className="grid grid-cols-3 gap-2">
         {OPTIONS.map((opt) => {
@@ -106,7 +179,7 @@ export function FamilyPoll({
               className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-center transition-all ${
                 active
                   ? `${opt.activeClass} ring-1 ring-current`
-                  : "border-neutral-200 bg-neutral-50/70 text-neutral-700 hover:bg-neutral-100"
+                  : "border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -117,6 +190,7 @@ export function FamilyPoll({
             </button>
           );
         })}
+        </div>
       </div>
     </div>
   );

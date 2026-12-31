@@ -70,9 +70,9 @@ export function LeaderboardFilters({
   return (
     <>
       {/* Mobile Filter Popup Trigger */}
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-3 shadow-sm md:hidden">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-600">
-          <span className="font-medium text-neutral-800">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-white/4 p-3 backdrop-blur-xl md:hidden">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-300">
+          <span className="font-medium text-white">
             {METRIC_LABELS[metric] ?? "Total Revenue"}
           </span>
           {month !== "all" && <Badge variant="secondary">{month}</Badge>}
@@ -107,7 +107,7 @@ export function LeaderboardFilters({
                   value={metric}
                   onValueChange={(value) => pushParams({ metric: value })}
                 >
-                  <SelectTrigger className="w-full bg-white">
+                  <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                     <SelectValue placeholder="Rank by" />
                   </SelectTrigger>
                   <SelectContent>
@@ -125,7 +125,7 @@ export function LeaderboardFilters({
                   value={month}
                   onValueChange={(value) => pushParams({ month: value })}
                 >
-                  <SelectTrigger className="w-full bg-white">
+                  <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                     <SelectValue placeholder="Timeframe" />
                   </SelectTrigger>
                   <SelectContent>
@@ -145,7 +145,7 @@ export function LeaderboardFilters({
                   value={status}
                   onValueChange={(value) => pushParams({ status: value })}
                 >
-                  <SelectTrigger className="w-full bg-white">
+                  <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -187,12 +187,12 @@ export function LeaderboardFilters({
       </div>
 
       {/* Desktop Inline Filters */}
-      <div className="hidden flex-wrap items-center gap-2 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 shadow-sm md:flex">
+      <div className="hidden flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-white/4 p-4 backdrop-blur-xl md:flex">
         <Select
           value={metric}
           onValueChange={(value) => pushParams({ metric: value })}
         >
-          <SelectTrigger className="w-52 bg-white" aria-label="Rank by metric">
+          <SelectTrigger className="w-52 border-white/15 bg-white/5 text-white" aria-label="Rank by metric">
             <SelectValue placeholder="Rank by" />
           </SelectTrigger>
           <SelectContent>
@@ -207,7 +207,7 @@ export function LeaderboardFilters({
           value={month}
           onValueChange={(value) => pushParams({ month: value })}
         >
-          <SelectTrigger className="w-44 bg-white" aria-label="Filter by month">
+          <SelectTrigger className="w-44 border-white/15 bg-white/5 text-white" aria-label="Filter by month">
             <SelectValue placeholder="Timeframe" />
           </SelectTrigger>
           <SelectContent>
@@ -224,12 +224,12 @@ export function LeaderboardFilters({
           value={status}
           onValueChange={(value) => pushParams({ status: value })}
         >
-          <SelectTrigger className="w-44 bg-white" aria-label="Filter by status">
+          <SelectTrigger className="w-44 border-white/15 bg-white/5 text-white" aria-label="Filter by status">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Movies</SelectItem>
-            <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+            <SelectItem value="now-showing">Now Showing (20d)</SelectItem>
             <SelectItem value="released">Already Released</SelectItem>
           </SelectContent>
         </Select>

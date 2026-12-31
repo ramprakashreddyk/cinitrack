@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 
 const MOVIES_PER_PAGE = 12;
 
-const VALID_STATUSES = new Set(["all", "now-showing", "upcoming", "released"]);
+const VALID_STATUSES = new Set(["all", "now-showing", "upcoming", "released", "ott"]);
 const VALID_SORTS = new Set([
   "release-desc",
   "release-asc",
@@ -34,7 +34,7 @@ export default async function MoviesPage({
   const rawStatus = parseStringParam(resolved.status) || "all";
   const status = (
     VALID_STATUSES.has(rawStatus) ? rawStatus : "all"
-  ) as "all" | MovieReleaseStatus;
+  ) as "all" | MovieReleaseStatus | "ott";
   const month = parseStringParam(resolved.month) || "all";
   const language = parseStringParam(resolved.language) || "all";
   const rawSort = parseStringParam(resolved.sort) || "release-desc";

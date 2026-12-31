@@ -25,6 +25,7 @@ export function SiteNav({
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/compare", label: "Compare" },
     { href: "/calendar", label: "Calendar" },
+    { href: "/recap", label: "Wrapped" },
     ...(loggedIn
       ? [
           { href: "/people", label: "People" },
@@ -52,8 +53,8 @@ export function SiteNav({
               size="sm"
               className={`shrink-0 rounded-full px-3 ${
                 active
-                  ? "bg-indigo-50 font-semibold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800"
-                  : "text-neutral-600 hover:text-neutral-900"
+                  ? "bg-indigo-500/20 font-semibold text-indigo-300 hover:bg-indigo-500/30 hover:text-white"
+                  : "text-neutral-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Link href={item.href} aria-current={active ? "page" : undefined}>
@@ -69,7 +70,7 @@ export function SiteNav({
               type="submit"
               variant="ghost"
               size="sm"
-              className="rounded-full px-3 text-neutral-600 hover:text-neutral-900"
+              className="rounded-full px-3 text-neutral-300 hover:bg-white/10 hover:text-white"
             >
               Logout
             </Button>
@@ -102,7 +103,7 @@ export function SiteNav({
               type="submit"
               variant="ghost"
               size="sm"
-              className="h-8 rounded-full px-2.5 text-xs text-neutral-600 hover:text-neutral-900"
+              className="h-8 rounded-full px-2.5 text-xs text-neutral-300 hover:bg-white/10 hover:text-white"
             >
               Logout
             </Button>

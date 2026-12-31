@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/db/mongodb";
 import {
   MovieModel,
   type FamilyVotes,
+  type FamilyWatchStatus,
   type MovieAttributes,
   type MovieLanguage,
   type MovieVerdict,
@@ -58,6 +59,7 @@ export interface Movie {
   tmdbRating: number | null;
   ottProviders: OttProviderEntry[];
   familyVotes: FamilyVotes;
+  familyStatus: FamilyWatchStatus;
   achievedCollection: number | null;
   dailyCollections: DailyCollection[];
 }
@@ -167,6 +169,10 @@ async function hydrateMovies(docs: LeanMovie[]): Promise<Movie[]> {
         good: doc.familyVotes?.good ?? 0,
         waitOtt: doc.familyVotes?.waitOtt ?? 0,
       },
+      familyStatus: {
+        watched: doc.familyStatus?.watched ?? 0,
+        planning: doc.familyStatus?.planning ?? 0,
+      },
       achievedCollection,
       dailyCollections,
     };
@@ -200,7 +206,7 @@ export interface MovieFilterOptions {
   page?: number;
   limit?: number;
   query?: string;
-  status?: "all" | MovieReleaseStatus;
+  status?: "all" | MovieReleaseStatus | "ott";
   month?: string;
   language?: string;
   sort?: MovieSortOption;
@@ -238,7 +244,9 @@ export async function getFilteredMovies(
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = allMovies.filter((movie) => {
-    if (status !== "all") {
+    if (status === "ott") {
+      if (!movie.ottProviders.some((p) => p.type === "stream")) return false;
+    } else if (status !== "all") {
       const movieStatus = getMovieReleaseStatus(movie.releaseDate, now).status;
       if (movieStatus !== status) return false;
     }
@@ -462,7 +470,12 @@ export async function getPersonProfile(
   if (!person) return null;
 
   const docs = await MovieModel.find({
-    $or: [{ actorId: personId }, { actressId: personId }, { directorId: personId }],
+    $or: [
+      { actorId: personId },
+      { actressId: personId },
+      { directorId: personId },
+      { musicDirectorId: personId },
+    ],
   })
     .sort({ releaseDate: -1 })
     .lean<LeanMovie[]>();

@@ -5,6 +5,7 @@ import {
   formatMonthLabel,
   getMonthKey,
   getMovieReleaseStatus,
+  RELEASE_WINDOW_DAYS,
 } from "@/lib/dates";
 import {
   formatCrore,
@@ -177,66 +178,62 @@ export default async function LeaderboardPage({
         </p>
       ) : (
         <>
-          {/* Top 3 Podium */}
-          <div className="grid gap-4 md:grid-cols-3">
-            {podium.map((entry, idx) => {
-              const rank = idx + 1;
-              const verdict = getVerdictBadge(
-                entry.movie.targetCollection,
-                entry.movie.achievedCollection
-              );
-              const borderStyle =
-                rank === 1
-                  ? "border-amber-300 bg-linear-to-b from-amber-50/80 to-white"
+          {/* Sports / Esports 3-Column Podium Stage: #2 left, #1 center elevated, #3 right */}
+          <div className="grid grid-cols-3 items-end gap-2 pt-2 sm:gap-4">
+            {[podium[1], podium[0], podium[2]]
+              .filter((e): e is (typeof podium)[number] => Boolean(e))
+              .map((entry) => {
+                const rank =
+                  entry === podium[0] ? 1 : entry === podium[1] ? 2 : 3;
+                const isFirst = rank === 1;
+                const borderStyle = isFirst
+                  ? "border-amber-400/60 bg-linear-to-b from-amber-500/20 via-white/5 to-white/4 shadow-[0_0_24px_-6px_rgba(245,196,81,0.35)] pb-3 sm:pb-5"
                   : rank === 2
-                    ? "border-slate-300 bg-linear-to-b from-slate-50/80 to-white"
-                    : "border-orange-200 bg-linear-to-b from-orange-50/60 to-white";
+                    ? "border-slate-300/30 bg-white/4"
+                    : "border-orange-400/30 bg-white/4";
 
-              return (
-                <Card key={entry.movie.id} className={`overflow-hidden ${borderStyle}`}>
-                  <CardContent className="space-y-3 p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-neutral-700">
-                        <PodiumIcon rank={rank} />
-                        Rank #{rank}
-                      </span>
-                      {verdict && (
-                        <Badge variant="outline" className={`text-[11px] ${verdict.className}`}>
-                          {verdict.label}
-                        </Badge>
+                return (
+                  <Link
+                    key={entry.movie.id}
+                    href={`/movies/${entry.movie.id}`}
+                    className={`group flex flex-col items-center rounded-2xl border p-2.5 text-center backdrop-blur-xl transition-transform hover:-translate-y-1 sm:p-4 ${borderStyle}`}
+                  >
+                    <div className="mb-1.5 flex items-center gap-1 text-xs font-extrabold text-white sm:text-sm">
+                      <PodiumIcon rank={rank} />
+                      <span>#{rank}</span>
+                    </div>
+                    <div
+                      className={`w-full overflow-hidden rounded-xl border border-white/15 bg-neutral-900 ${
+                        isFirst ? "aspect-2/3 max-w-28" : "aspect-2/3 max-w-24"
+                      }`}
+                    >
+                      {entry.movie.posterUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={entry.movie.posterUrl}
+                          alt={entry.movie.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-indigo-950 text-xs font-bold text-white">
+                          {entry.movie.title.slice(0, 2).toUpperCase()}
+                        </div>
                       )}
                     </div>
-                    <div>
-                      <Link
-                        href={`/movies/${entry.movie.id}`}
-                        className="block truncate text-lg font-bold text-neutral-900 hover:text-indigo-600"
-                      >
-                        {entry.movie.title}
-                      </Link>
-                      <p className="text-xs text-neutral-500">
-                        {formatDate(entry.movie.releaseDate)}
-                        {entry.movie.productionHouse
-                          ? ` • ${entry.movie.productionHouse}`
-                          : ""}
-                      </p>
-                    </div>
-                    <div className="flex items-baseline justify-between border-t border-neutral-200/70 pt-3">
-                      <span className="text-xl font-extrabold text-emerald-700">
-                        {formatMetricValue(entry, metric)}
-                      </span>
-                      <span className="text-xs text-neutral-500">
-                        {entry.movie.dailyCollections.length}d logged
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    <p className="mt-2 line-clamp-1 w-full text-xs font-bold text-white group-hover:text-cyan-300 sm:text-sm">
+                      {entry.movie.title}
+                    </p>
+                    <p className="text-xs font-extrabold text-emerald-400 sm:text-base">
+                      {formatMetricValue(entry, metric)}
+                    </p>
+                  </Link>
+                );
+              })}
           </div>
 
           {/* Full Competitive Rankings */}
-          <Card>
-            <CardContent className="divide-y divide-neutral-100 p-0">
+          <Card className="border-white/10 bg-[#121521]/90">
+            <CardContent className="divide-y divide-white/10 p-0">
               {paged.items.map((entry, idx) => {
                 const rank = (paged.page - 1) * paged.limit + idx + 1;
                 const relativeWidth =
@@ -248,18 +245,18 @@ export default async function LeaderboardPage({
                 return (
                   <div
                     key={entry.movie.id}
-                    className="flex flex-col gap-3 p-4 transition-colors hover:bg-neutral-50/80 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 p-4 transition-colors hover:bg-white/4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                           rank === 1
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-amber-500/20 text-amber-300"
                             : rank === 2
-                              ? "bg-slate-200 text-slate-700"
+                              ? "bg-slate-500/25 text-slate-200"
                               : rank === 3
-                                ? "bg-orange-100 text-orange-800"
-                                : "bg-neutral-100 text-neutral-500"
+                                ? "bg-orange-500/20 text-orange-300"
+                                : "bg-white/10 text-neutral-400"
                         }`}
                       >
                         {rank}
@@ -268,29 +265,29 @@ export default async function LeaderboardPage({
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
                             href={`/movies/${entry.movie.id}`}
-                            className="truncate text-base font-semibold text-neutral-900 hover:text-indigo-600"
+                            className="truncate text-base font-semibold text-white hover:text-indigo-300"
                           >
                             {entry.movie.title}
                           </Link>
                           {entry.status === "now-showing" && entry.dayNumber != null && (
                             <Badge
                               variant="outline"
-                              className="border-indigo-200 bg-indigo-50 text-[11px] text-indigo-700"
+                              className="border-indigo-400/40 bg-indigo-500/20 text-[11px] text-indigo-300"
                             >
-                              Day {entry.dayNumber} of 5
+                              Day {entry.dayNumber}/{RELEASE_WINDOW_DAYS}
                             </Badge>
                           )}
                         </div>
-                        <p className="truncate text-xs text-neutral-500">
+                        <p className="truncate text-xs text-neutral-400">
                           {formatDate(entry.movie.releaseDate)}
                           {entry.movie.director ? ` • Dir. ${entry.movie.director}` : ""}
                           {entry.movie.productionHouse
                             ? ` • ${entry.movie.productionHouse}`
                             : ""}
                         </p>
-                        <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-neutral-100">
+                        <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-white/10">
                           <div
-                            className="h-full rounded-full bg-linear-to-r from-indigo-500 to-emerald-500"
+                            className="h-full rounded-full bg-linear-to-r from-indigo-500 to-emerald-400"
                             style={{ width: `${relativeWidth}%` }}
                           />
                         </div>
@@ -298,10 +295,10 @@ export default async function LeaderboardPage({
                     </div>
 
                     <div className="flex shrink-0 items-center justify-between gap-4 pl-11 sm:flex-col sm:items-end sm:gap-0.5 sm:pl-0">
-                      <span className="text-base font-bold text-emerald-700">
+                      <span className="text-base font-bold text-emerald-400">
                         {formatMetricValue(entry, metric)}
                       </span>
-                      <span className="text-xs text-neutral-400">
+                      <span className="text-xs text-neutral-500">
                         {rank === 1
                           ? "Leader"
                           : metric === "target-pct"

@@ -46,7 +46,7 @@ export function SyncMoviesButton() {
         disabled={syncing}
         onClick={handleSync}
         title="Fetch posters, trailers, genres & OTT info for existing movies"
-        className="rounded-full border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
+        className="rounded-full border-white/15 bg-white/8 text-neutral-100 hover:bg-white/15 hover:text-white"
       >
         {syncing ? (
           <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />

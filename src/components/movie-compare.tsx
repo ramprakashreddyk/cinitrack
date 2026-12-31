@@ -17,6 +17,7 @@ import {
 export interface ComparableMovie {
   id: string;
   title: string;
+  posterUrl: string | null;
   releaseDate: string;
   language: string | null;
   director: string;
@@ -182,73 +183,202 @@ export function MovieCompare({ movies }: { movies: ComparableMovie[] }) {
       </div>
 
       {selected.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center text-sm text-neutral-500">
+        <p className="rounded-2xl border border-dashed border-white/15 bg-white/4 p-8 text-center text-sm text-neutral-400">
           Select at least one movie above to compare box office metrics.
         </p>
       ) : (
-        <Card className="overflow-hidden">
-          <CardContent className="overflow-x-auto p-0">
-            <table className="w-full min-w-130 text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-neutral-50/80">
-                <tr>
-                  <th className="w-40 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Metric
-                  </th>
-                  {selected.map((m) => (
-                    <th key={m.id} className="px-4 py-3 font-semibold text-neutral-900">
-                      <Link
-                        href={`/movies/${m.id}`}
-                        className="hover:text-indigo-600 hover:underline"
-                      >
-                        {m.title}
-                      </Link>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100">
-                {metrics.map((row) => (
-                  <tr key={row.label} className="hover:bg-neutral-50/60">
-                    <td className="px-4 py-2.5 text-xs font-medium text-neutral-500">
-                      {row.label}
-                    </td>
-                    {selected.map((m) => (
-                      <td key={m.id} className="px-4 py-2.5 text-neutral-800">
-                        {row.render(m)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-
-                {maxDaysToShow > 0 && (
-                  <tr className="bg-neutral-50/80">
-                    <td
-                      colSpan={selected.length + 1}
-                      className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-500"
+        <>
+          {/* Mobile Tug-of-War Versus View (Movie 1 vs Movie 2) */}
+          <div className="space-y-3 md:hidden">
+            {selected.length >= 2 ? (
+              <Card className="border-white/15 bg-white/4 backdrop-blur-xl">
+                <CardContent className="space-y-4 p-4">
+                  {/* Split-Screen Poster A vs Poster B with VS badge */}
+                  <div className="relative grid grid-cols-2 items-center gap-4 border-b border-white/10 pb-4">
+                    <Link
+                      href={`/movies/${selected[0].id}`}
+                      className="flex flex-col items-center text-center"
                     >
-                      Day-by-Day Comparison (First {maxDaysToShow} Days)
-                    </td>
-                  </tr>
-                )}
+                      <div className="aspect-2/3 w-24 overflow-hidden rounded-xl border border-indigo-400/50 bg-neutral-900 shadow-lg">
+                        {selected[0].posterUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={selected[0].posterUrl}
+                            alt={selected[0].title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-indigo-950 text-xs font-bold text-white">
+                            {selected[0].title.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                      <span className="mt-2 line-clamp-1 text-xs font-bold text-indigo-300">
+                        {selected[0].title}
+                      </span>
+                    </Link>
 
-                {Array.from({ length: maxDaysToShow }, (_, dayIdx) => (
-                  <tr key={dayIdx} className="hover:bg-neutral-50/60">
-                    <td className="px-4 py-2 text-xs font-medium text-neutral-500">
-                      Day {dayIdx + 1}
-                    </td>
+                    <span className="absolute left-1/2 top-1/2 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-linear-to-r from-indigo-500 to-cyan-500 text-[11px] font-black text-white shadow-lg">
+                      VS
+                    </span>
+
+                    <Link
+                      href={`/movies/${selected[1].id}`}
+                      className="flex flex-col items-center text-center"
+                    >
+                      <div className="aspect-2/3 w-24 overflow-hidden rounded-xl border border-emerald-400/50 bg-neutral-900 shadow-lg">
+                        {selected[1].posterUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={selected[1].posterUrl}
+                            alt={selected[1].title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-emerald-950 text-xs font-bold text-white">
+                            {selected[1].title.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                      <span className="mt-2 line-clamp-1 text-xs font-bold text-emerald-300">
+                        {selected[1].title}
+                      </span>
+                    </Link>
+                  </div>
+
+                  {(
+                    [
+                      {
+                        label: "Total Gross",
+                        a: selected[0].achievedCollection,
+                        b: selected[1].achievedCollection,
+                      },
+                      {
+                        label: "Opening (Day 1)",
+                        a: selected[0].day1,
+                        b: selected[1].day1,
+                      },
+                      {
+                        label: "First 3 Days",
+                        a: selected[0].days3,
+                        b: selected[1].days3,
+                      },
+                      {
+                        label: "Week 1 (7d)",
+                        a: selected[0].week1,
+                        b: selected[1].week1,
+                      },
+                      {
+                        label: "Peak Single Day",
+                        a: selected[0].peakDay,
+                        b: selected[1].peakDay,
+                      },
+                    ] as const
+                  ).map((row) => {
+                    const aVal = row.a ?? 0;
+                    const bVal = row.b ?? 0;
+                    const total = aVal + bVal;
+                    const aPct = total > 0 ? Math.round((aVal / total) * 100) : 50;
+                    return (
+                      <div key={row.label} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-indigo-300">
+                            {formatCrore(row.a)}
+                          </span>
+                          <span className="text-[11px] font-medium text-neutral-400">
+                            {row.label}
+                          </span>
+                          <span className="font-bold text-emerald-300">
+                            {formatCrore(row.b)}
+                          </span>
+                        </div>
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className="bg-indigo-500 transition-all"
+                            style={{ width: `${aPct}%` }}
+                          />
+                          <div
+                            className="bg-emerald-500 transition-all"
+                            style={{ width: `${100 - aPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            ) : (
+              <p className="rounded-xl border border-white/10 bg-white/4 p-4 text-center text-xs text-neutral-400">
+                Select at least 2 movies above for head-to-head versus bars.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Full Table */}
+          <Card className="hidden overflow-hidden border-white/10 bg-[#121521]/90 md:block">
+            <CardContent className="overflow-x-auto p-0">
+              <table className="w-full min-w-130 text-left text-sm">
+                <thead className="border-b border-white/10 bg-white/4">
+                  <tr>
+                    <th className="w-40 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                      Metric
+                    </th>
                     {selected.map((m) => (
-                      <td key={m.id} className="px-4 py-2 text-neutral-800">
-                        {m.dailyAmounts[dayIdx] != null
-                          ? formatCrore(m.dailyAmounts[dayIdx])
-                          : "—"}
-                      </td>
+                      <th key={m.id} className="px-4 py-3 font-semibold text-white">
+                        <Link
+                          href={`/movies/${m.id}`}
+                          className="hover:text-indigo-300 hover:underline"
+                        >
+                          {m.title}
+                        </Link>
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {metrics.map((row) => (
+                    <tr key={row.label} className="hover:bg-white/4">
+                      <td className="px-4 py-2.5 text-xs font-medium text-neutral-400">
+                        {row.label}
+                      </td>
+                      {selected.map((m) => (
+                        <td key={m.id} className="px-4 py-2.5 text-neutral-200">
+                          {row.render(m)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+
+                  {maxDaysToShow > 0 && (
+                    <tr className="bg-white/4">
+                      <td
+                        colSpan={selected.length + 1}
+                        className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-400"
+                      >
+                        Day-by-Day Comparison (First {maxDaysToShow} Days)
+                      </td>
+                    </tr>
+                  )}
+
+                  {Array.from({ length: maxDaysToShow }, (_, dayIdx) => (
+                    <tr key={dayIdx} className="hover:bg-white/4">
+                      <td className="px-4 py-2 text-xs font-medium text-neutral-400">
+                        Day {dayIdx + 1}
+                      </td>
+                      {selected.map((m) => (
+                        <td key={m.id} className="px-4 py-2 text-neutral-200">
+                          {m.dailyAmounts[dayIdx] != null
+                            ? formatCrore(m.dailyAmounts[dayIdx])
+                            : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </>
       )}
     </div>
   );

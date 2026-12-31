@@ -37,6 +37,7 @@ export default async function ComparePage() {
     return {
       id: m.id,
       title: m.title,
+      posterUrl: m.posterUrl,
       releaseDate: m.releaseDate.toISOString(),
       language: m.language,
       director: m.director,

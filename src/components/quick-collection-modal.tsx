@@ -224,7 +224,7 @@ export function QuickCollectionModal({
           type="button"
           variant="outline"
           size="sm"
-          className="h-7 rounded-full border-emerald-200 bg-emerald-50/80 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 hover:text-emerald-900"
+          className="h-7 rounded-full border-emerald-400/35 bg-emerald-500/15 px-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:text-emerald-200"
         >
           <Plus className="mr-1 h-3 w-3" />
           Log ₹

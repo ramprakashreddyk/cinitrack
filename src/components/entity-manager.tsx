@@ -89,12 +89,12 @@ function EntityRow({
                 {detailBasePath ? (
                   <Link
                     href={`${detailBasePath}/${item.id}`}
-                    className="truncate text-sm font-medium text-neutral-800 hover:text-indigo-600 hover:underline"
+                    className="truncate text-sm font-medium text-white hover:text-cyan-300 hover:underline"
                   >
                     {item.name}
                   </Link>
                 ) : (
-                  <span className="truncate text-sm font-medium text-neutral-800">
+                  <span className="truncate text-sm font-medium text-white">
                     {item.name}
                   </span>
                 )}
@@ -212,7 +212,7 @@ export function EntityManager({
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder={`Search ${label.toLowerCase()}...`}
-              className="bg-white pl-9 focus-visible:ring-indigo-500"
+              className="border-white/15 bg-white/5 pl-9 text-white placeholder:text-neutral-400 focus-visible:ring-indigo-500"
             />
           </div>
           <Button type="submit" variant="secondary" className="shrink-0">

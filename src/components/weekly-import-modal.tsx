@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Calendar,
@@ -142,13 +142,22 @@ export function WeeklyImportModal() {
     []
   );
 
+  const hasInitialFetchRef = useRef(false);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      hasInitialFetchRef.current = false;
+      return;
+    }
+    if (hasInitialFetchRef.current) return;
+    hasInitialFetchRef.current = true;
     const timer = setTimeout(() => {
       void loadCandidates(rangeMode, selectedLangs, customFrom, customTo);
     }, 0);
     return () => clearTimeout(timer);
-  }, [open, rangeMode, selectedLangs, customFrom, customTo, loadCandidates]);
+    // Only auto-fetch once when modal opens; subsequent fetches use Apply Filters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const selectedCount = useMemo(
     () => candidates.filter((c) => c.selected && !c.alreadyExists).length,
@@ -267,7 +276,7 @@ export function WeeklyImportModal() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="rounded-full border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800"
+          className="rounded-full border-indigo-400/35 bg-linear-to-r from-indigo-500/20 to-cyan-500/20 text-indigo-200 hover:from-indigo-500/30 hover:to-cyan-500/30 hover:text-white"
         >
           <Sparkles className="mr-1.5 h-4 w-4" />
           Import This Week
@@ -275,109 +284,115 @@ export function WeeklyImportModal() {
       </DialogTrigger>
 
       <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-neutral-200 px-5 py-4">
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-indigo-600" />
+        <DialogHeader className="border-b border-neutral-200 px-4 py-3.5 sm:px-5 sm:py-4">
+          <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Sparkles className="h-4 w-4 text-indigo-600 sm:h-5 sm:w-5" />
             Import Weekly Releases (TMDB)
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="hidden text-xs sm:block">
             Pick which upcoming movies to publish. Cast, director &amp; studio are
             linked automatically.
           </DialogDescription>
         </DialogHeader>
 
         {/* Controls Bar */}
-        <div className="space-y-3 border-b border-neutral-200 bg-neutral-50/80 px-5 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { mode: "last", label: "Last Week" },
-                  { mode: "this", label: "This Week" },
-                  { mode: "next", label: "Next Week" },
-                  { mode: "trending", label: "Trending Now" },
-                  { mode: "custom", label: "Custom Range" },
-                ] as const
-              ).map((tab) => (
-                <Button
-                  key={tab.mode}
-                  type="button"
-                  size="sm"
-                  variant={rangeMode === tab.mode ? "default" : "outline"}
-                  onClick={() => setRangeMode(tab.mode)}
-                  className="h-8 rounded-full px-3 text-xs"
-                >
-                  {tab.label}
-                </Button>
-              ))}
-              {dateRange.start &&
-                rangeMode !== "custom" &&
-                rangeMode !== "trending" && (
+        <div className="space-y-2 border-b border-neutral-200 bg-neutral-50/80 px-4 py-2.5 sm:space-y-2.5 sm:px-5 sm:py-3">
+          {/* Range Mode Tabs */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible">
+            {(
+              [
+                { mode: "last", label: "Last Week" },
+                { mode: "this", label: "This Week" },
+                { mode: "next", label: "Next Week" },
+                { mode: "trending", label: "Trending" },
+                { mode: "custom", label: "Custom" },
+              ] as const
+            ).map((tab) => (
+              <Button
+                key={tab.mode}
+                type="button"
+                size="sm"
+                variant={rangeMode === tab.mode ? "default" : "outline"}
+                onClick={() => setRangeMode(tab.mode)}
+                className="h-7 shrink-0 rounded-full px-3 text-xs"
+              >
+                {tab.label}
+              </Button>
+            ))}
+            {dateRange.start &&
+              rangeMode !== "custom" &&
+              rangeMode !== "trending" && (
                 <span className="ml-1 hidden items-center gap-1 text-xs text-neutral-500 sm:inline-flex">
                   <Calendar className="h-3.5 w-3.5" />
                   {dateRange.start} to {dateRange.end}
                 </span>
               )}
+          </div>
+
+          {/* Custom Date Range: single 2-col row on mobile */}
+          {rangeMode === "custom" && (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                  From
+                </span>
+                <Input
+                  type="date"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                  className="h-8 min-w-0 flex-1 bg-white px-2 text-xs"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                  To
+                </span>
+                <Input
+                  type="date"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                  className="h-8 min-w-0 flex-1 bg-white px-2 text-xs"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Language Pills + Single Apply Button */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible">
+              {LANGUAGE_FILTERS.map((lang) => {
+                const active = selectedLangs.includes(lang.code);
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => toggleLang(lang.code)}
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                      active
+                        ? "border-indigo-300 bg-indigo-100 text-indigo-800"
+                        : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-100"
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                );
+              })}
             </div>
 
             <Button
               type="button"
               size="sm"
-              variant="ghost"
               disabled={loading}
               onClick={() =>
                 loadCandidates(rangeMode, selectedLangs, customFrom, customTo)
               }
-              className="h-8 rounded-full px-3 text-xs"
+              className="h-7 shrink-0 rounded-full bg-indigo-600 px-3 text-xs text-white hover:bg-indigo-500"
             >
               <RefreshCw
-                className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                className={`mr-1 h-3 w-3 ${loading ? "animate-spin" : ""}`}
               />
-              Refresh
+              Apply
             </Button>
-          </div>
-
-          {rangeMode === "custom" && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <label className="flex items-center gap-1.5 text-xs text-neutral-600">
-                From
-                <Input
-                  type="date"
-                  value={customFrom}
-                  onChange={(e) => setCustomFrom(e.target.value)}
-                  className="h-8 w-36 bg-white text-xs"
-                />
-              </label>
-              <label className="flex items-center gap-1.5 text-xs text-neutral-600">
-                To
-                <Input
-                  type="date"
-                  value={customTo}
-                  onChange={(e) => setCustomTo(e.target.value)}
-                  className="h-8 w-36 bg-white text-xs"
-                />
-              </label>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {LANGUAGE_FILTERS.map((lang) => {
-              const active = selectedLangs.includes(lang.code);
-              return (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => toggleLang(lang.code)}
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-indigo-300 bg-indigo-100 text-indigo-800"
-                      : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-100"
-                  }`}
-                >
-                  {lang.label}
-                </button>
-              );
-            })}
           </div>
         </div>
 
@@ -459,30 +474,7 @@ export function WeeklyImportModal() {
                     )}
 
                     <div className="min-w-0 flex-1">
-                      {rangeMode === "custom" && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <label className="flex items-center gap-1.5 text-xs text-neutral-600">
-                From
-                <Input
-                  type="date"
-                  value={customFrom}
-                  onChange={(e) => setCustomFrom(e.target.value)}
-                  className="h-8 w-36 bg-white text-xs"
-                />
-              </label>
-              <label className="flex items-center gap-1.5 text-xs text-neutral-600">
-                To
-                <Input
-                  type="date"
-                  value={customTo}
-                  onChange={(e) => setCustomTo(e.target.value)}
-                  className="h-8 w-36 bg-white text-xs"
-                />
-              </label>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-semibold text-neutral-900">
                           {movie.title}
                         </span>

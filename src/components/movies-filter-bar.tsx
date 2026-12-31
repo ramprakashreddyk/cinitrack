@@ -83,7 +83,7 @@ export function MoviesFilterBar({
   const hasActiveFilters = Boolean(query) || activeFilterCount > 0;
 
   return (
-    <div className="rounded-2xl border border-neutral-200/80 bg-white/80 p-3 shadow-sm sm:p-4">
+    <div className="rounded-2xl border border-white/15 bg-white/4 p-3 backdrop-blur-xl sm:p-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="flex flex-1 items-center gap-2">
           <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2">
@@ -93,7 +93,7 @@ export function MoviesFilterBar({
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Search movie, actor, director..."
-                className="bg-white pl-9 focus-visible:ring-indigo-500"
+                className="border-white/15 bg-white/5 pl-9 text-white placeholder:text-neutral-400 focus-visible:ring-indigo-500"
               />
             </div>
             <Button type="submit" variant="secondary" className="shrink-0">
@@ -130,13 +130,14 @@ export function MoviesFilterBar({
                     value={status}
                     onValueChange={(value) => pushParams({ status: value })}
                   >
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All statuses</SelectItem>
-                      <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+                      <SelectItem value="now-showing">Now Showing (20d)</SelectItem>
                       <SelectItem value="upcoming">Upcoming</SelectItem>
+                      <SelectItem value="ott">On OTT (Streaming)</SelectItem>
                       <SelectItem value="released">Already Released</SelectItem>
                     </SelectContent>
                   </Select>
@@ -148,7 +149,7 @@ export function MoviesFilterBar({
                     value={month}
                     onValueChange={(value) => pushParams({ month: value })}
                   >
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                       <SelectValue placeholder="Month" />
                     </SelectTrigger>
                     <SelectContent>
@@ -168,7 +169,7 @@ export function MoviesFilterBar({
                     value={language}
                     onValueChange={(value) => pushParams({ language: value })}
                   >
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                       <SelectValue placeholder="Language" />
                     </SelectTrigger>
                     <SelectContent>
@@ -188,7 +189,7 @@ export function MoviesFilterBar({
                     value={sort}
                     onValueChange={(value) => pushParams({ sort: value })}
                   >
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className="w-full border-white/15 bg-white/5 text-white">
                       <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
                     <SelectContent>
@@ -237,13 +238,14 @@ export function MoviesFilterBar({
             value={status}
             onValueChange={(value) => pushParams({ status: value })}
           >
-            <SelectTrigger className="w-40 bg-white" aria-label="Filter by status">
+            <SelectTrigger className="w-40 border-white/15 bg-white/5 text-white" aria-label="Filter by status">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="now-showing">Now Showing (5d)</SelectItem>
+              <SelectItem value="now-showing">Now Showing (20d)</SelectItem>
               <SelectItem value="upcoming">Upcoming</SelectItem>
+              <SelectItem value="ott">On OTT (Streaming)</SelectItem>
               <SelectItem value="released">Already Released</SelectItem>
             </SelectContent>
           </Select>
@@ -252,7 +254,7 @@ export function MoviesFilterBar({
             value={month}
             onValueChange={(value) => pushParams({ month: value })}
           >
-            <SelectTrigger className="w-44 bg-white" aria-label="Filter by month">
+            <SelectTrigger className="w-44 border-white/15 bg-white/5 text-white" aria-label="Filter by month">
               <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent>
@@ -269,7 +271,7 @@ export function MoviesFilterBar({
             value={language}
             onValueChange={(value) => pushParams({ language: value })}
           >
-            <SelectTrigger className="w-36 bg-white" aria-label="Filter by language">
+            <SelectTrigger className="w-36 border-white/15 bg-white/5 text-white" aria-label="Filter by language">
               <SelectValue placeholder="Language" />
             </SelectTrigger>
             <SelectContent>
@@ -283,7 +285,7 @@ export function MoviesFilterBar({
           </Select>
 
           <Select value={sort} onValueChange={(value) => pushParams({ sort: value })}>
-            <SelectTrigger className="w-44 bg-white" aria-label="Sort movies">
+            <SelectTrigger className="w-44 border-white/15 bg-white/5 text-white" aria-label="Sort movies">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>

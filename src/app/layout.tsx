@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { logoutAction } from "@/app/actions";
 import { isLoggedIn } from "@/lib/session";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { RouteProgressBar } from "@/components/route-progress-bar";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#0b0d14",
 };
 
 export default async function RootLayout({
@@ -36,9 +38,12 @@ export default async function RootLayout({
 
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className="min-h-screen overflow-x-hidden bg-linear-to-b from-indigo-50/40 via-neutral-50 to-neutral-100 text-neutral-900 antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-[#0b0d14] text-neutral-100 antialiased selection:bg-indigo-500/30">
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         <SiteHeader loggedIn={loggedIn} />
-        <main className="mx-auto w-full max-w-5xl overflow-x-hidden px-3.5 py-5 pb-24 sm:px-6 sm:py-10 md:pb-10 lg:px-8">
+        <main className="mx-auto w-full max-w-5xl overflow-x-hidden px-3.5 py-4 pb-24 sm:px-6 sm:py-8 md:pb-10 lg:px-8">
           {children}
         </main>
         <MobileBottomNav loggedIn={loggedIn} logoutAction={logoutAction} />

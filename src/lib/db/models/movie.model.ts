@@ -31,6 +31,11 @@ export interface FamilyVotes {
   waitOtt: number;
 }
 
+export interface FamilyWatchStatus {
+  watched: number;
+  planning: number;
+}
+
 export interface MovieAttributes {
   title: string;
   actorId: Types.ObjectId | null;
@@ -54,6 +59,7 @@ export interface MovieAttributes {
   tmdbRating?: number | null;
   ottProviders?: OttProviderEntry[];
   familyVotes?: FamilyVotes;
+  familyStatus?: FamilyWatchStatus;
   dailyCollections: DailyCollectionEntry[];
 }
 
@@ -112,6 +118,10 @@ const movieSchema = new Schema<MovieAttributes>(
       good: { type: Number, default: 0 },
       waitOtt: { type: Number, default: 0 },
     },
+    familyStatus: {
+      watched: { type: Number, default: 0 },
+      planning: { type: Number, default: 0 },
+    },
     dailyCollections: { type: [dailyCollectionSchema], default: [] },
   },
   { timestamps: true }
@@ -126,7 +136,8 @@ if (
   (!models.BoxOfficeMovie.schema.path("verdict") ||
     !models.BoxOfficeMovie.schema.path("language") ||
     !models.BoxOfficeMovie.schema.path("posterUrl") ||
-    !models.BoxOfficeMovie.schema.path("familyVotes"))
+    !models.BoxOfficeMovie.schema.path("familyVotes") ||
+    !models.BoxOfficeMovie.schema.path("familyStatus"))
 ) {
   delete models.BoxOfficeMovie;
 }

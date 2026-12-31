@@ -3,7 +3,7 @@ import type { MovieReleaseStatus } from "@/lib/dates";
 import { getFilteredMovies, type MovieSortOption } from "@/lib/movies";
 import { parsePageParam } from "@/lib/pagination";
 
-const VALID_STATUSES = new Set(["all", "now-showing", "upcoming", "released"]);
+const VALID_STATUSES = new Set(["all", "now-showing", "upcoming", "released", "ott"]);
 const VALID_SORTS = new Set([
   "release-desc",
   "release-asc",
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const rawStatus = (sp.get("status") ?? "all").trim();
   const status = (
     VALID_STATUSES.has(rawStatus) ? rawStatus : "all"
-  ) as "all" | MovieReleaseStatus;
+  ) as "all" | MovieReleaseStatus | "ott";
   const month = (sp.get("month") ?? "all").trim() || "all";
   const language = (sp.get("language") ?? "all").trim() || "all";
   const rawSort = (sp.get("sort") ?? "release-desc").trim();
