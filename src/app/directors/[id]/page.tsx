@@ -13,6 +13,7 @@ import {
 import { paginateArray, parsePageParam, parseStringParam } from "@/lib/pagination";
 import { MOVIE_VERDICTS } from "@/lib/db/models/movie.model";
 import { DirectorBulkAdd } from "@/components/director-bulk-add";
+import { DirectorTmdbImport } from "@/components/director-tmdb-import";
 import { ExportCsvButton } from "@/components/export-csv-button";
 import { MovieCard } from "@/components/movie-card";
 import { PaginationControls } from "@/components/pagination-controls";
@@ -80,15 +81,22 @@ export default async function DirectorFilmographyPage({
             All Directors
           </Link>
         </Button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportCsvButton
             rows={moviesToCsvRows(filteredMovies)}
             filename={`${filmography.director.name.toLowerCase().replace(/\s+/g, "-")}-filmography.csv`}
           />
           {loggedIn && (
-            <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link href="/movies/add">+ Add single movie</Link>
-            </Button>
+            <>
+              <DirectorTmdbImport
+                personId={filmography.director.id}
+                personName={filmography.director.name}
+                role="director"
+              />
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link href="/movies/add">+ Add single movie</Link>
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -113,7 +121,7 @@ export default async function DirectorFilmographyPage({
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             <div className="flex items-center gap-3 rounded-xl border border-neutral-200/80 p-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                 <Clapperboard className="h-4 w-4" />
@@ -211,7 +219,7 @@ export default async function DirectorFilmographyPage({
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {paged.items.map((movie) => (
               <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
             ))}

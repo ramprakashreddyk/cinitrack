@@ -153,7 +153,7 @@ export default async function LeaderboardPage({
             peak day, and daily average.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportCsvButton
             rows={moviesToCsvRows(contenders.map((c) => c.movie))}
             filename="leaderboard.csv"

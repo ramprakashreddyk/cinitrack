@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import { NotificationsBell } from "@/components/notifications-bell";
 import { SiteNav } from "@/components/site-nav";
 
 export function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
@@ -16,6 +17,7 @@ export function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
           <span>Box Office</span>
         </Link>
         <SiteNav loggedIn={loggedIn} logoutAction={logoutAction} />
+        <NotificationsBell loggedIn={loggedIn} />
       </div>
     </header>
   );

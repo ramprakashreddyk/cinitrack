@@ -71,7 +71,8 @@ export const VERDICT_META: Record<
 export function getResolvedVerdictKey(
   target: number | null,
   achieved: number | null,
-  manualVerdict?: MovieVerdict | null
+  manualVerdict?: MovieVerdict | null,
+  isInRun = false
 ): MovieVerdict | null {
   if (manualVerdict && manualVerdict in VERDICT_META) {
     return manualVerdict;
@@ -81,6 +82,7 @@ export function getResolvedVerdictKey(
   if (ratio >= 150) return "blockbuster";
   if (ratio >= 120) return "super-hit";
   if (ratio >= 100) return "hit";
+  if (isInRun) return null;
   if (ratio >= 60) return "average";
   return "flop";
 }
@@ -88,9 +90,10 @@ export function getResolvedVerdictKey(
 export function getVerdictBadge(
   target: number | null,
   achieved: number | null,
-  manualVerdict?: MovieVerdict | null
+  manualVerdict?: MovieVerdict | null,
+  isInRun = false
 ): { label: string; className: string } | null {
-  const key = getResolvedVerdictKey(target, achieved, manualVerdict);
+  const key = getResolvedVerdictKey(target, achieved, manualVerdict, isInRun);
   if (!key) return null;
   const meta = VERDICT_META[key];
   return { label: meta.label, className: meta.className };

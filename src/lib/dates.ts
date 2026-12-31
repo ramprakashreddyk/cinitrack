@@ -1,4 +1,4 @@
-export const RELEASE_WINDOW_DAYS = 5;
+export const RELEASE_WINDOW_DAYS = 20;
 
 export type MovieReleaseStatus = "now-showing" | "upcoming" | "released";
 
@@ -23,10 +23,10 @@ export function addDays(date: Date, days: number): Date {
 }
 
 /**
- * Returns the date boundaries for the 5-day Now Showing window:
+ * Returns the date boundaries for the 20-day Now Showing window:
  * - Upcoming: releaseDate >= tomorrowStart
- * - Now Showing: nowShowingStart <= releaseDate < tomorrowStart (release day through day 5)
- * - Released: releaseDate < nowShowingStart (moved automatically after 5 days)
+ * - Now Showing: nowShowingStart <= releaseDate < tomorrowStart (release day through day 20)
+ * - Released: releaseDate < nowShowingStart (moved automatically after 20 days)
  */
 export function getReleaseWindowBounds(referenceDate: Date = new Date()) {
   const todayStart = startOfDay(referenceDate);
@@ -87,4 +87,26 @@ export function formatMonthLabel(monthKey: string): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/**
+ * Returns 1-indexed theatrical day number relative to releaseDate (Day 1 = releaseDate).
+ * Returns null if entryDate is before releaseDate.
+ */
+export function getDayNumberFromRelease(
+  releaseDate: Date,
+  entryDate: Date
+): number | null {
+  const relUtc = Date.UTC(
+    releaseDate.getUTCFullYear(),
+    releaseDate.getUTCMonth(),
+    releaseDate.getUTCDate()
+  );
+  const entUtc = Date.UTC(
+    entryDate.getUTCFullYear(),
+    entryDate.getUTCMonth(),
+    entryDate.getUTCDate()
+  );
+  const diffDays = Math.round((entUtc - relUtc) / (1000 * 60 * 60 * 24));
+  return diffDays >= 0 ? diffDays + 1 : null;
 }

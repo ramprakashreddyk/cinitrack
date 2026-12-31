@@ -3,9 +3,11 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import {
   MovieModel,
+  type FamilyVotes,
   type MovieAttributes,
   type MovieLanguage,
   type MovieVerdict,
+  type OttProviderEntry,
 } from "@/lib/db/models/movie.model";
 import { PersonModel } from "@/lib/db/models/person.model";
 import { ProductionHouseModel } from "@/lib/db/models/production-house.model";
@@ -28,16 +30,34 @@ export interface Movie {
   title: string;
   actorId: string | null;
   actor: string;
+  actorPhotoUrl: string | null;
   actressId: string | null;
   actress: string;
+  actressPhotoUrl: string | null;
   directorId: string | null;
   director: string;
+  directorPhotoUrl: string | null;
+  musicDirectorId: string | null;
+  musicDirector: string;
+  musicDirectorPhotoUrl: string | null;
   productionHouseId: string | null;
   productionHouse: string;
   releaseDate: Date;
   targetCollection: number | null;
   verdict: MovieVerdict | null;
   language: MovieLanguage | null;
+  tmdbId: number | null;
+  posterUrl: string | null;
+  backdropUrl: string | null;
+  trailerKey: string | null;
+  overview: string | null;
+  tagline: string | null;
+  runtime: number | null;
+  genres: string[];
+  certification: string | null;
+  tmdbRating: number | null;
+  ottProviders: OttProviderEntry[];
+  familyVotes: FamilyVotes;
   achievedCollection: number | null;
   dailyCollections: DailyCollection[];
 }
@@ -57,17 +77,19 @@ async function hydrateMovies(docs: LeanMovie[]): Promise<Movie[]> {
     const actorId = idToString(doc.actorId);
     const actressId = idToString(doc.actressId);
     const directorId = idToString(doc.directorId);
+    const musicDirectorId = idToString(doc.musicDirectorId);
     const houseId = idToString(doc.productionHouseId);
     if (actorId) personIds.add(actorId);
     if (actressId) personIds.add(actressId);
     if (directorId) personIds.add(directorId);
+    if (musicDirectorId) personIds.add(musicDirectorId);
     if (houseId) houseIds.add(houseId);
   }
 
   const [people, houses] = await Promise.all([
     personIds.size
       ? PersonModel.find({ _id: { $in: [...personIds] } }).lean<
-          { _id: { toString(): string }; name: string }[]
+          { _id: { toString(): string }; name: string; photoUrl?: string | null }[]
         >()
       : Promise.resolve([]),
     houseIds.size
@@ -77,7 +99,7 @@ async function hydrateMovies(docs: LeanMovie[]): Promise<Movie[]> {
       : Promise.resolve([]),
   ]);
 
-  const personMap = new Map(people.map((p) => [p._id.toString(), p.name]));
+  const personMap = new Map(people.map((p) => [p._id.toString(), p]));
   const houseMap = new Map(houses.map((h) => [h._id.toString(), h.name]));
 
   return docs.map((doc) => {
@@ -96,23 +118,55 @@ async function hydrateMovies(docs: LeanMovie[]): Promise<Movie[]> {
     const actorId = idToString(doc.actorId);
     const actressId = idToString(doc.actressId);
     const directorId = idToString(doc.directorId);
+    const musicDirectorId = idToString(doc.musicDirectorId);
     const productionHouseId = idToString(doc.productionHouseId);
+
+    const actorPerson = actorId ? personMap.get(actorId) : undefined;
+    const actressPerson = actressId ? personMap.get(actressId) : undefined;
+    const directorPerson = directorId ? personMap.get(directorId) : undefined;
+    const musicPerson = musicDirectorId ? personMap.get(musicDirectorId) : undefined;
 
     return {
       id: doc._id.toString(),
       title: doc.title,
       actorId,
-      actor: actorId ? personMap.get(actorId) ?? "" : "",
+      actor: actorPerson?.name ?? "",
+      actorPhotoUrl: actorPerson?.photoUrl ?? null,
       actressId,
-      actress: actressId ? personMap.get(actressId) ?? "" : "",
+      actress: actressPerson?.name ?? "",
+      actressPhotoUrl: actressPerson?.photoUrl ?? null,
       directorId,
-      director: directorId ? personMap.get(directorId) ?? "" : "",
+      director: directorPerson?.name ?? "",
+      directorPhotoUrl: directorPerson?.photoUrl ?? null,
+      musicDirectorId,
+      musicDirector: musicPerson?.name ?? "",
+      musicDirectorPhotoUrl: musicPerson?.photoUrl ?? null,
       productionHouseId,
       productionHouse: productionHouseId ? houseMap.get(productionHouseId) ?? "" : "",
       releaseDate: doc.releaseDate,
       targetCollection: doc.targetCollection ?? null,
       verdict: doc.verdict ?? null,
       language: doc.language ?? null,
+      tmdbId: doc.tmdbId ?? null,
+      posterUrl: doc.posterUrl ?? null,
+      backdropUrl: doc.backdropUrl ?? null,
+      trailerKey: doc.trailerKey ?? null,
+      overview: doc.overview ?? null,
+      tagline: doc.tagline ?? null,
+      runtime: doc.runtime ?? null,
+      genres: doc.genres ?? [],
+      certification: doc.certification ?? null,
+      tmdbRating: doc.tmdbRating ?? null,
+      ottProviders: (doc.ottProviders ?? []).map((p) => ({
+        name: p.name,
+        logoUrl: p.logoUrl ?? null,
+        type: p.type ?? "stream",
+      })),
+      familyVotes: {
+        mustWatch: doc.familyVotes?.mustWatch ?? 0,
+        good: doc.familyVotes?.good ?? 0,
+        waitOtt: doc.familyVotes?.waitOtt ?? 0,
+      },
       achievedCollection,
       dailyCollections,
     };

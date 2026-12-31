@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { Clock, Star, Tv } from "lucide-react";
 import type { Movie } from "@/lib/movies";
-import { getMovieReleaseStatus } from "@/lib/dates";
+import {
+  getDayNumberFromRelease,
+  getMovieReleaseStatus,
+  RELEASE_WINDOW_DAYS,
+} from "@/lib/dates";
 import {
   formatDate,
   getResolvedVerdictKey,
@@ -9,36 +14,41 @@ import {
 } from "@/lib/format";
 import { CollectionBar } from "@/components/collection-bar";
 import { QuickCollectionModal } from "@/components/quick-collection-modal";
+import { TrailerModal } from "@/components/trailer-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
-function CastRow({
-  label,
-  value,
-  href,
-}: {
-  label: string;
-  value: string;
-  href?: string;
-}) {
-  if (!value) return null;
-  return (
-    <p className="truncate text-sm text-neutral-600">
-      <span className="text-neutral-400">{label}:</span>{" "}
-      {href ? (
-        <Link
-          href={href}
-          className="font-medium text-indigo-700 hover:underline"
-        >
-          {value}
-        </Link>
-      ) : (
-        value
-      )}
-    </p>
+function getCountdownLabel(releaseDate: Date): string | null {
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const relUtc = Date.UTC(
+    releaseDate.getUTCFullYear(),
+    releaseDate.getUTCMonth(),
+    releaseDate.getUTCDate()
   );
+  const diffDays = Math.round((relUtc - todayUtc) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return null;
+  if (diffDays === 1) return "Tomorrow";
+  if (diffDays <= 20) return `In ${diffDays}d`;
+  return null;
 }
+
+function formatRuntime(minutes: number | null): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+const POSTER_FALLBACK_GRADIENTS: Record<string, string> = {
+  Telugu: "from-indigo-900 via-violet-900 to-slate-900",
+  Hindi: "from-rose-900 via-amber-900 to-slate-900",
+  Tamil: "from-emerald-900 via-teal-900 to-slate-900",
+  Malayalam: "from-cyan-900 via-sky-900 to-slate-900",
+  Kannada: "from-amber-900 via-orange-900 to-slate-900",
+  English: "from-slate-800 via-zinc-900 to-neutral-950",
+  "Pan-India": "from-fuchsia-900 via-indigo-900 to-slate-950",
+};
 
 export function MovieCard({
   movie,
@@ -48,77 +58,227 @@ export function MovieCard({
   loggedIn: boolean;
 }) {
   const { status, dayNumber } = getMovieReleaseStatus(movie.releaseDate);
+  const isInRun = status === "now-showing";
   const verdictKey = getResolvedVerdictKey(
     movie.targetCollection,
     movie.achievedCollection,
-    movie.verdict
+    movie.verdict,
+    isInRun
   );
   const verdict = getVerdictBadge(
     movie.targetCollection,
     movie.achievedCollection,
-    movie.verdict
+    movie.verdict,
+    isInRun
   );
+  const recentDays = [...movie.dailyCollections]
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(-3)
+    .map((entry) => ({
+      id: entry.id,
+      dayNum: getDayNumberFromRelease(movie.releaseDate, entry.date),
+      amount: entry.amount,
+    }));
+  const countdown =
+    status === "upcoming" ? getCountdownLabel(movie.releaseDate) : null;
+  const runtimeLabel = formatRuntime(movie.runtime);
+  const streamOtt = movie.ottProviders.find((p) => p.type === "stream");
+  const fallbackGrad =
+    (movie.language && POSTER_FALLBACK_GRADIENTS[movie.language]) ||
+    "from-indigo-950 via-slate-900 to-neutral-950";
 
-  const cardTheme = verdictKey
+  const borderClass = verdictKey
     ? VERDICT_META[verdictKey].cardClassName
     : status === "now-showing"
-      ? "border-indigo-200/80 bg-linear-to-b from-indigo-50/35 to-white"
-      : status === "upcoming"
-        ? "border-amber-200/70 bg-linear-to-b from-amber-50/25 to-white"
-        : "";
-
-  const barTheme = verdictKey
-    ? VERDICT_META[verdictKey].barClassName
-    : status === "upcoming"
-      ? "from-amber-400 via-amber-500 to-orange-500"
-      : "from-indigo-500 via-violet-500 to-fuchsia-500";
+      ? "border-indigo-200/80 bg-white"
+      : "border-neutral-200/90 bg-white";
 
   return (
-    <Card
-      className={`group flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-900/10 ${cardTheme}`}
+    <div
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-950/10 ${borderClass}`}
     >
-      <div
-        className={`h-1.5 w-full bg-linear-to-r opacity-85 transition-opacity group-hover:opacity-100 ${barTheme}`}
-      />
-      <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <Link
-              href={`/movies/${movie.id}`}
-              className="block truncate text-lg font-semibold text-neutral-900 transition-colors hover:text-indigo-600"
+      {/* 4:5 Mobile / 3:4 Desktop Cinema Poster Header */}
+      <div className="relative aspect-4/5 w-full overflow-hidden bg-neutral-900 sm:aspect-3/4">
+        <Link href={`/movies/${movie.id}`} className="block h-full w-full">
+          {movie.posterUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={movie.posterUrl}
+              alt={movie.title}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div
+              className={`flex h-full w-full flex-col justify-between bg-linear-to-br p-4 text-white ${fallbackGrad}`}
             >
-              {movie.title}
-            </Link>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <p className="text-sm text-neutral-500">{formatDate(movie.releaseDate)}</p>
-              {status === "now-showing" && dayNumber != null && (
-                <Badge
-                  variant="outline"
-                  className="border-indigo-200 bg-indigo-50 text-[11px] text-indigo-700"
-                >
-                  Day {dayNumber} of 5
-                </Badge>
-              )}
-              {status === "upcoming" && (
-                <Badge
-                  variant="outline"
-                  className="border-amber-200 bg-amber-50 text-[11px] text-amber-700"
-                >
-                  Upcoming
-                </Badge>
-              )}
-              {verdict && (
-                <Badge variant="outline" className={`text-[11px] ${verdict.className}`}>
-                  {verdict.label}
-                </Badge>
-              )}
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-white/60">
+                {movie.language ?? "Cinema"}
+              </span>
+              <div className="space-y-1">
+                <p className="line-clamp-3 text-lg font-extrabold leading-tight tracking-tight text-white">
+                  {movie.title}
+                </p>
+                <p className="text-xs text-white/70">
+                  {movie.director || formatDate(movie.releaseDate)}
+                </p>
+              </div>
+              <span className="text-[10px] text-white/50">Box Office</span>
             </div>
+          )}
+        </Link>
+
+        {/* Bottom Scrim for Overlay Badges */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/85 via-black/40 to-transparent" />
+
+        {/* Top-Left Status / Verdict Pill */}
+        <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1">
+          {status === "now-showing" && dayNumber != null && (
+            <Badge className="border-0 bg-indigo-600/95 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-xs">
+              Day {dayNumber}/{RELEASE_WINDOW_DAYS}
+            </Badge>
+          )}
+          {status === "now-showing" && verdict && (
+            <Badge
+              variant="outline"
+              className={`px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-xs ${verdict.className}`}
+            >
+              {verdict.label}
+            </Badge>
+          )}
+          {status === "upcoming" && (
+            <Badge className="border-0 bg-amber-400/95 px-2 py-0.5 text-[10px] font-semibold text-neutral-950 shadow-sm backdrop-blur-xs">
+              {countdown ?? "Upcoming"}
+            </Badge>
+          )}
+          {status === "released" && verdict && (
+            <Badge
+              variant="outline"
+              className={`px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-xs ${verdict.className}`}
+            >
+              {verdict.label}
+            </Badge>
+          )}
+        </div>
+
+        {/* Top-Right Trailer Play */}
+        {movie.trailerKey && (
+          <div className="absolute right-2.5 top-2.5">
+            <TrailerModal
+              trailerKey={movie.trailerKey}
+              movieTitle={movie.title}
+              variant="icon"
+            />
           </div>
-          {loggedIn && (
-            <div className="flex shrink-0 items-center gap-1.5">
-              {status === "now-showing" && (
-                <QuickCollectionModal movieId={movie.id} movieTitle={movie.title} />
+        )}
+
+        {/* Bottom Poster Overlay: Rating + Language + Certification */}
+        <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2 text-white">
+          <div className="flex items-center gap-1.5">
+            {movie.language && (
+              <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-xs">
+                {movie.language}
+              </span>
+            )}
+            {movie.certification && (
+              <span className="rounded border border-white/30 px-1 py-0.5 text-[10px] font-semibold">
+                {movie.certification}
+              </span>
+            )}
+          </div>
+          {movie.tmdbRating != null && movie.tmdbRating > 0 && (
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300 backdrop-blur-xs">
+              <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+              {movie.tmdbRating.toFixed(1)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
+        <Link
+          href={`/movies/${movie.id}`}
+          className="line-clamp-1 text-sm font-bold text-neutral-900 transition-colors hover:text-indigo-600 sm:text-base"
+        >
+          {movie.title}
+        </Link>
+
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+          <span>{formatDate(movie.releaseDate)}</span>
+          {runtimeLabel && (
+            <span className="inline-flex items-center gap-0.5 text-neutral-400">
+              • <Clock className="h-3 w-3" /> {runtimeLabel}
+            </span>
+          )}
+        </div>
+
+        {movie.genres.length > 0 && (
+          <p className="mt-1 hidden truncate text-[11px] text-neutral-500 sm:block">
+            {movie.genres.slice(0, 3).join(" • ")}
+          </p>
+        )}
+
+        {/* Compact Credits */}
+        <div className="mt-1.5 space-y-0.5 text-[11px] text-neutral-600 sm:mt-2 sm:text-xs">
+          {movie.director && (
+            <p className="truncate">
+              <span className="text-neutral-400">Dir:</span>{" "}
+              {movie.directorId ? (
+                <Link
+                  href={`/directors/${movie.directorId}`}
+                  className="font-medium text-indigo-700 hover:underline"
+                >
+                  {movie.director}
+                </Link>
+              ) : (
+                movie.director
               )}
+            </p>
+          )}
+          {(movie.actor || movie.actress) && (
+            <p className="hidden truncate sm:block">
+              <span className="text-neutral-400">Cast:</span>{" "}
+              {[movie.actor, movie.actress].filter(Boolean).join(", ")}
+            </p>
+          )}
+        </div>
+
+        {streamOtt && (
+          <div className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-emerald-700 sm:text-[11px]">
+            <Tv className="h-3 w-3 shrink-0" />
+            <span className="truncate">On {streamOtt.name}</span>
+          </div>
+        )}
+
+        {/* Day-Wise Strip + Collection Progress + Admin Actions */}
+        <div className="mt-auto space-y-1.5 pt-2 sm:space-y-2 sm:pt-3">
+          {recentDays.length > 0 && (
+            <div className="flex items-center gap-1 overflow-hidden text-[10px] font-medium text-neutral-600">
+              {recentDays.slice(-2).map((d) => (
+                <span
+                  key={d.id}
+                  className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5"
+                >
+                  {d.dayNum != null ? `D${d.dayNum}:` : ""}
+                  <strong className="ml-0.5 text-emerald-700">₹{d.amount}</strong>
+                </span>
+              ))}
+            </div>
+          )}
+          <CollectionBar
+            target={movie.targetCollection}
+            achieved={movie.achievedCollection}
+            compact
+          />
+          {loggedIn && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-neutral-100 pt-2">
+              <QuickCollectionModal
+                movieId={movie.id}
+                movieTitle={movie.title}
+                releaseDate={movie.releaseDate}
+                targetCollection={movie.targetCollection}
+                dailyCollections={movie.dailyCollections}
+              />
               <Button
                 asChild
                 variant="outline"
@@ -130,45 +290,7 @@ export function MovieCard({
             </div>
           )}
         </div>
-
-        <div className="mt-3 space-y-0.5">
-          <CastRow
-            label="Director"
-            value={movie.director}
-            href={movie.directorId ? `/directors/${movie.directorId}` : undefined}
-          />
-          <CastRow
-            label="Actor"
-            value={movie.actor}
-            href={movie.actorId ? `/people/${movie.actorId}` : undefined}
-          />
-          <CastRow
-            label="Actress"
-            value={movie.actress}
-            href={movie.actressId ? `/people/${movie.actressId}` : undefined}
-          />
-          <CastRow
-            label="Production"
-            value={movie.productionHouse}
-            href={
-              movie.productionHouseId
-                ? `/studios/${movie.productionHouseId}`
-                : undefined
-            }
-          />
-          {movie.language && (
-            <div className="pt-1">
-              <Badge variant="outline" className="text-[10px] text-neutral-500">
-                {movie.language}
-              </Badge>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-auto pt-3">
-          <CollectionBar target={movie.targetCollection} achieved={movie.achievedCollection} />
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

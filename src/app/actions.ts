@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/models/movie.model";
 import { PersonModel } from "@/lib/db/models/person.model";
 import { ProductionHouseModel } from "@/lib/db/models/production-house.model";
+import { notifyFamilyMoviesAdded } from "@/lib/entity-resolver";
 import { login, logout, isLoggedIn, checkPassword } from "@/lib/session";
 
 export interface ActionState {
@@ -97,21 +98,48 @@ export async function addMovieAction(
   }
 
   await connectToDatabase();
-  await MovieModel.create({
+  const genresRaw = readText(formData, "genres");
+  const genres = genresRaw
+    ? genresRaw
+        .split(",")
+        .map((g) => g.trim())
+        .filter(Boolean)
+    : [];
+
+  const created = await MovieModel.create({
     title,
     actorId: parseOptionalId(formData.get("actorId")),
     actressId: parseOptionalId(formData.get("actressId")),
     directorId: parseOptionalId(formData.get("directorId")),
+    musicDirectorId: parseOptionalId(formData.get("musicDirectorId")),
     productionHouseId: parseOptionalId(formData.get("productionHouseId")),
     releaseDate: new Date(releaseDateRaw),
     targetCollection: parseOptionalNumber(formData.get("targetCollection")),
     verdict: parseOptionalVerdict(formData.get("verdict")),
     language: parseOptionalLanguage(formData.get("language")),
+    tmdbId: parseOptionalNumber(formData.get("tmdbId")),
+    posterUrl: parseOptionalId(formData.get("posterUrl")),
+    backdropUrl: parseOptionalId(formData.get("backdropUrl")),
+    trailerKey: parseOptionalId(formData.get("trailerKey")),
+    overview: parseOptionalId(formData.get("overview")),
+    tagline: parseOptionalId(formData.get("tagline")),
+    runtime: parseOptionalNumber(formData.get("runtime")),
+    genres,
+    certification: parseOptionalId(formData.get("certification")),
+    tmdbRating: parseOptionalNumber(formData.get("tmdbRating")),
   });
+
+  if (formData.get("notifyFamily") !== "off") {
+    await notifyFamilyMoviesAdded({
+      titles: [title],
+      url: `/movies/${created._id.toString()}`,
+    }).catch(() => {});
+  }
 
   revalidatePath("/");
   revalidatePath("/movies");
   revalidatePath("/directors");
+  revalidatePath("/calendar");
   redirect("/movies");
 }
 

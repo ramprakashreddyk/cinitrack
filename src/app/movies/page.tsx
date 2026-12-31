@@ -9,6 +9,8 @@ import { ExportCsvButton } from "@/components/export-csv-button";
 import { MovieCard } from "@/components/movie-card";
 import { MoviesFilterBar } from "@/components/movies-filter-bar";
 import { PaginationControls } from "@/components/pagination-controls";
+import { SyncMoviesButton } from "@/components/sync-movies-button";
+import { WeeklyImportModal } from "@/components/weekly-import-modal";
 import { Button } from "@/components/ui/button";
 
 const MOVIES_PER_PAGE = 12;
@@ -84,18 +86,22 @@ export default async function MoviesPage({
             )}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportCsvButton
             rows={moviesToCsvRows(result.items)}
             filename="movies-page.csv"
           />
           {loggedIn && (
-            <Button
-              asChild
-              className="rounded-full bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
-            >
-              <Link href="/movies/add">+ Add movie</Link>
-            </Button>
+            <>
+              <SyncMoviesButton />
+              <WeeklyImportModal />
+              <Button
+                asChild
+                className="rounded-full bg-linear-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-900/20 hover:from-indigo-500 hover:to-violet-500"
+              >
+                <Link href="/movies/add">+ Add movie</Link>
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -116,7 +122,7 @@ export default async function MoviesPage({
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {result.items.map((movie) => (
               <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
             ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useActionState } from "react";
+import { Loader2, Search, Sparkles } from "lucide-react";
 import type { ActionState } from "@/app/actions";
 import { createPersonAction, createProductionHouseAction } from "@/app/actions";
 import { MOVIE_LANGUAGES } from "@/lib/movie-constants";
@@ -219,14 +220,147 @@ export function MovieForm({
   const [peopleList, setPeopleList] = useState(people);
   const [productionHouseList, setProductionHouseList] = useState(productionHouses);
 
+  const [title, setTitle] = useState(movie?.title ?? "");
+  const [releaseDate, setReleaseDate] = useState(
+    movie ? toDateInputValue(movie.releaseDate) : ""
+  );
   const [actorId, setActorId] = useState(movie?.actorId ?? "");
   const [actressId, setActressId] = useState(movie?.actressId ?? "");
   const [directorId, setDirectorId] = useState(movie?.directorId ?? "");
   const [productionHouseId, setProductionHouseId] = useState(movie?.productionHouseId ?? "");
   const [verdict, setVerdict] = useState<string>(movie?.verdict ?? "__auto__");
   const [language, setLanguage] = useState<string>(movie?.language ?? NONE);
+  const [notifyFamily, setNotifyFamily] = useState(true);
+
+  const [tmdbMeta, setTmdbMeta] = useState<{
+    tmdbId: number | null;
+    posterUrl: string | null;
+    backdropUrl: string | null;
+    trailerKey: string | null;
+    overview: string | null;
+    tagline: string | null;
+    runtime: number | null;
+    genres: string[];
+    certification: string | null;
+    tmdbRating: number | null;
+  }>({
+    tmdbId: movie?.tmdbId ?? null,
+    posterUrl: movie?.posterUrl ?? null,
+    backdropUrl: movie?.backdropUrl ?? null,
+    trailerKey: movie?.trailerKey ?? null,
+    overview: movie?.overview ?? null,
+    tagline: movie?.tagline ?? null,
+    runtime: movie?.runtime ?? null,
+    genres: movie?.genres ?? [],
+    certification: movie?.certification ?? null,
+    tmdbRating: movie?.tmdbRating ?? null,
+  });
+
+  const [tmdbQuery, setTmdbQuery] = useState("");
+  const [tmdbSearching, setTmdbSearching] = useState(false);
+  const [tmdbHits, setTmdbHits] = useState<
+    { tmdbId: number; title: string; releaseDate: string; posterUrl: string | null }[]
+  >([]);
+  const [tmdbFilling, setTmdbFilling] = useState(false);
 
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+
+  async function handleTmdbSearch() {
+    if (!tmdbQuery.trim()) return;
+    setTmdbSearching(true);
+    try {
+      const res = await fetch(
+        `/api/movies/search?q=${encodeURIComponent(tmdbQuery.trim())}`
+      );
+      const data = (await res.json()) as {
+        results?: {
+          tmdbId: number;
+          title: string;
+          releaseDate: string;
+          posterUrl: string | null;
+        }[];
+      };
+      setTmdbHits(data.results ?? []);
+    } catch {
+      setTmdbHits([]);
+    } finally {
+      setTmdbSearching(false);
+    }
+  }
+
+  async function handleTmdbAutofill(tmdbId: number) {
+    setTmdbFilling(true);
+    try {
+      const res = await fetch(`/api/movies/search?tmdbId=${tmdbId}`);
+      const data = (await res.json()) as {
+        movie?: {
+          tmdbId: number;
+          title: string;
+          releaseDate: string;
+          language: string | null;
+          posterUrl: string | null;
+          backdropUrl: string | null;
+          trailerKey: string | null;
+          overview: string;
+          tagline: string | null;
+          runtime: number | null;
+          genres: string[];
+          certification: string | null;
+          tmdbRating: number | null;
+          actor: string | null;
+          actress: string | null;
+          director: string | null;
+          productionHouse: string | null;
+        };
+      };
+      const m = data.movie;
+      if (!m) return;
+
+      setTitle(m.title);
+      if (m.releaseDate) setReleaseDate(m.releaseDate);
+      if (m.language) setLanguage(m.language);
+
+      const matchPerson = (name: string | null) => {
+        if (!name) return "";
+        const found = peopleList.find(
+          (p) => p.name.toLowerCase() === name.toLowerCase()
+        );
+        return found?.id ?? "";
+      };
+      const matchHouse = (name: string | null) => {
+        if (!name) return "";
+        const found = productionHouseList.find(
+          (h) => h.name.toLowerCase() === name.toLowerCase()
+        );
+        return found?.id ?? "";
+      };
+
+      const matchedActor = matchPerson(m.actor);
+      const matchedActress = matchPerson(m.actress);
+      const matchedDirector = matchPerson(m.director);
+      const matchedHouse = matchHouse(m.productionHouse);
+      if (matchedActor) setActorId(matchedActor);
+      if (matchedActress) setActressId(matchedActress);
+      if (matchedDirector) setDirectorId(matchedDirector);
+      if (matchedHouse) setProductionHouseId(matchedHouse);
+
+      setTmdbMeta({
+        tmdbId: m.tmdbId,
+        posterUrl: m.posterUrl,
+        backdropUrl: m.backdropUrl,
+        trailerKey: m.trailerKey,
+        overview: m.overview || null,
+        tagline: m.tagline,
+        runtime: m.runtime,
+        genres: m.genres ?? [],
+        certification: m.certification,
+        tmdbRating: m.tmdbRating,
+      });
+      setTmdbHits([]);
+    } finally {
+      setTmdbFilling(false);
+    }
+  }
 
   function handlePersonCreated(item: EntityItem, setter: (id: string) => void) {
     setPeopleList((previous) => [...previous, item].sort((a, b) => a.name.localeCompare(b.name)));
@@ -244,16 +378,118 @@ export function MovieForm({
 
   return (
     <>
+      {!movie && (
+        <div className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-indigo-800">
+            <Sparkles className="h-3.5 w-3.5" />
+            Quick Auto-fill from TMDB
+          </div>
+          <div className="flex gap-2">
+            <Input
+              type="text"
+              placeholder="Search movie title on TMDB..."
+              value={tmdbQuery}
+              onChange={(e) => setTmdbQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleTmdbSearch();
+                }
+              }}
+              className="h-9 bg-white text-sm"
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={tmdbSearching || tmdbFilling}
+              onClick={handleTmdbSearch}
+              className="h-9 shrink-0"
+            >
+              {tmdbSearching || tmdbFilling ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Search
+            </Button>
+          </div>
+          {tmdbHits.length > 0 && (
+            <div className="mt-2 max-h-52 divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200 bg-white">
+              {tmdbHits.map((hit) => (
+                <button
+                  key={hit.tmdbId}
+                  type="button"
+                  onClick={() => handleTmdbAutofill(hit.tmdbId)}
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-indigo-50"
+                >
+                  {hit.posterUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={hit.posterUrl}
+                      alt={hit.title}
+                      className="h-10 w-7 shrink-0 rounded object-cover"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-neutral-900">
+                      {hit.title}
+                    </p>
+                    <p className="text-[11px] text-neutral-500">
+                      {hit.releaseDate || "Date TBA"}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-medium text-indigo-600">
+                    Use →
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <form action={formAction} className="space-y-4">
-        <Field label="Movie name" name="title" defaultValue={movie?.title} required />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Release date"
-            name="releaseDate"
-            type="date"
-            defaultValue={movie ? toDateInputValue(movie.releaseDate) : undefined}
+        <input type="hidden" name="tmdbId" value={tmdbMeta.tmdbId ?? ""} />
+        <input type="hidden" name="posterUrl" value={tmdbMeta.posterUrl ?? ""} />
+        <input type="hidden" name="backdropUrl" value={tmdbMeta.backdropUrl ?? ""} />
+        <input type="hidden" name="trailerKey" value={tmdbMeta.trailerKey ?? ""} />
+        <input type="hidden" name="overview" value={tmdbMeta.overview ?? ""} />
+        <input type="hidden" name="tagline" value={tmdbMeta.tagline ?? ""} />
+        <input type="hidden" name="runtime" value={tmdbMeta.runtime ?? ""} />
+        <input type="hidden" name="genres" value={tmdbMeta.genres.join(",")} />
+        <input type="hidden" name="certification" value={tmdbMeta.certification ?? ""} />
+        <input type="hidden" name="tmdbRating" value={tmdbMeta.tmdbRating ?? ""} />
+        <input type="hidden" name="notifyFamily" value={notifyFamily ? "on" : "off"} />
+
+        <div className="space-y-1.5">
+          <Label htmlFor="title">
+            Movie name <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="title"
+            name="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             required
+            className="focus-visible:ring-indigo-500"
           />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="releaseDate">
+              Release date <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              id="releaseDate"
+              name="releaseDate"
+              type="date"
+              value={releaseDate}
+              onChange={(e) => setReleaseDate(e.target.value)}
+              required
+              className="focus-visible:ring-indigo-500"
+            />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="language">Language / Industry</Label>
             <input type="hidden" name="language" value={language} />
@@ -335,6 +571,18 @@ export function MovieForm({
             </Select>
           </div>
         </div>
+
+        {!movie && (
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-700">
+            <input
+              type="checkbox"
+              checked={notifyFamily}
+              onChange={(e) => setNotifyFamily(e.target.checked)}
+              className="h-4 w-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            Notify family members (In-App + Push alert)
+          </label>
+        )}
 
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 
