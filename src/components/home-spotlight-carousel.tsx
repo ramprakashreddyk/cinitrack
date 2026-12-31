@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Flame, Star } from "lucide-react";
+import { LivePulseDot } from "@/components/motion-primitives";
 import { formatCrore, formatDate } from "@/lib/format";
 import { QuickCollectionModal } from "@/components/quick-collection-modal";
 import { TrailerModal } from "@/components/trailer-modal";
@@ -89,21 +91,42 @@ export function HomeSpotlightCarousel({
         className={`relative -mx-3.5 overflow-hidden border-y bg-white/4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl transition-colors duration-700 sm:mx-0 sm:rounded-3xl sm:border sm:shadow-2xl sm:shadow-indigo-950/40 ${mood.border}`}
       >
       {/* Full-Bleed Morphing Backdrop */}
-      {current.backdropUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={current.backdropUrl}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-45 transition-all duration-500"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-linear-to-br from-amber-950/50 via-[#09090B] to-rose-950/40" />
-      )}
+      <AnimatePresence mode="wait">
+        {current.backdropUrl ? (
+          <motion.img
+            key={`backdrop-${current.id}`}
+            src={current.backdropUrl}
+            alt=""
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 0.45, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <motion.div
+            key={`backdrop-fallback-${current.id}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="absolute inset-0 bg-linear-to-br from-amber-950/50 via-[#09090B] to-rose-950/40"
+          />
+        )}
+      </AnimatePresence>
       <div className="absolute inset-0 bg-linear-to-r from-[#09090B] via-[#09090B]/75 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-t from-[#09090B] via-[#09090B]/25 to-transparent" />
 
       {/* Main Hero Content */}
-      <div className="relative flex flex-row items-end gap-4 px-4 pb-4 pt-6 sm:items-center sm:gap-7 sm:p-7">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex flex-row items-end gap-4 px-4 pb-4 pt-6 sm:items-center sm:gap-7 sm:p-7"
+        >
         <Link
           href={`/movies/${current.id}`}
           className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-neutral-900 shadow-2xl sm:h-48 sm:w-32 sm:rounded-2xl"
@@ -130,8 +153,9 @@ export function HomeSpotlightCarousel({
 
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge className={`text-[10px] font-bold sm:text-[11px] ${mood.badge}`}>
-              <Flame className="mr-1 h-3 w-3" />
+            <Badge className={`gap-1.5 text-[10px] font-bold sm:text-[11px] ${mood.badge}`}>
+              <LivePulseDot colorClass="bg-rose-400" ringClass="bg-rose-400/60" />
+              <Flame className="h-3 w-3" />
               Now Playing
             </Badge>
             {current.language && (
@@ -214,7 +238,8 @@ export function HomeSpotlightCarousel({
             )}
           </div>
         </div>
-      </div>
+        </motion.div>
+      </AnimatePresence>
 
       {/* Horizontal Mini-Poster Switcher */}
       {movies.length > 1 && (
@@ -222,9 +247,10 @@ export function HomeSpotlightCarousel({
           {movies.map((m, i) => {
             const active = i === index;
             return (
-              <button
+              <motion.button
                 key={m.id}
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setIndex(i)}
                 className={`group flex shrink-0 items-center gap-2 rounded-xl border p-1 pr-2.5 text-left transition-all ${
                   active
@@ -249,7 +275,7 @@ export function HomeSpotlightCarousel({
                 <span className="max-w-24 truncate text-[11px] font-semibold text-white">
                   {m.title}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>

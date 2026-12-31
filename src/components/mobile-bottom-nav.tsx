@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Building2,
   CalendarDays,
@@ -70,18 +71,32 @@ export function MobileBottomNav({
               key={tab.href}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors ${
                 active
-                  ? "text-indigo-400"
-                  : "text-neutral-400 active:text-white"
+                  ? "font-semibold text-white"
+                  : "font-medium text-neutral-400 active:text-white"
               }`}
             >
+              {active && (
+                <motion.span
+                  layoutId="mobile-nav-top-bar"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute top-0 h-0.5 w-8 rounded-full bg-linear-to-r from-indigo-400 via-violet-400 to-cyan-400 shadow-[0_2px_10px_rgba(99,102,241,0.85)]"
+                />
+              )}
               <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  active ? "bg-indigo-500/20 text-indigo-300" : ""
+                className={`relative flex h-7 w-11 items-center justify-center rounded-xl transition-colors ${
+                  active ? "text-white" : ""
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                {active && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl border border-indigo-400/40 bg-linear-to-r from-indigo-500/30 via-violet-500/25 to-cyan-500/25 shadow-[0_0_16px_-4px_rgba(99,102,241,0.55)]"
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4" />
               </span>
               <span>{tab.label}</span>
             </Link>
@@ -92,16 +107,30 @@ export function MobileBottomNav({
           <DialogTrigger asChild>
             <button
               type="button"
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
-                moreActive ? "text-indigo-400" : "text-neutral-400"
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors ${
+                moreActive ? "font-semibold text-white" : "font-medium text-neutral-400"
               }`}
             >
+              {moreActive && (
+                <motion.span
+                  layoutId="mobile-nav-top-bar"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute top-0 h-0.5 w-8 rounded-full bg-linear-to-r from-indigo-400 via-violet-400 to-cyan-400 shadow-[0_2px_10px_rgba(99,102,241,0.85)]"
+                />
+              )}
               <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  moreActive ? "bg-indigo-500/20 text-indigo-300" : ""
+                className={`relative flex h-7 w-11 items-center justify-center rounded-xl transition-colors ${
+                  moreActive ? "text-white" : ""
                 }`}
               >
-                <LayoutGrid className="h-4 w-4" />
+                {moreActive && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl border border-indigo-400/40 bg-linear-to-r from-indigo-500/30 via-violet-500/25 to-cyan-500/25 shadow-[0_0_16px_-4px_rgba(99,102,241,0.55)]"
+                  />
+                )}
+                <LayoutGrid className="relative z-10 h-4 w-4" />
               </span>
               <span>More</span>
             </button>

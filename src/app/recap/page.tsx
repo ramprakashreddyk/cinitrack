@@ -11,6 +11,7 @@ import {
 import { getAllMovies, getAllDirectorsSummary } from "@/lib/movies";
 import { formatCrore, formatDate, getResolvedVerdictKey, getVerdictBadge } from "@/lib/format";
 import { parseStringParam } from "@/lib/pagination";
+import { FadeInSection } from "@/components/motion-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -147,6 +148,7 @@ export default async function RecapPage({
       </div>
 
       {/* Hero Banner */}
+      <FadeInSection>
       <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-indigo-950 via-violet-900 to-slate-950 p-6 text-white shadow-xl sm:p-8">
         <div className="relative space-y-4">
           <Badge className="bg-white/15 text-xs text-white hover:bg-white/15">
@@ -180,8 +182,10 @@ export default async function RecapPage({
           </div>
         </div>
       </div>
+      </FadeInSection>
 
       {/* Spotify Wrapped Gradient Story Cards */}
+      <FadeInSection delay={0.08}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {/* Story 1: Highest Grosser */}
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-amber-500 via-orange-500 to-rose-600 p-4 text-white shadow-xl sm:p-5">
@@ -267,6 +271,7 @@ export default async function RecapPage({
           )}
         </div>
       </div>
+      </FadeInSection>
 
       {/* Top 5 Ranked List */}
       <Card className="border-white/10 bg-[#121521]/90">

@@ -4,6 +4,7 @@ import { getAllDirectorsSummary } from "@/lib/movies";
 import { formatCrore } from "@/lib/format";
 import { paginateArray, parsePageParam, parseStringParam } from "@/lib/pagination";
 import { PaginationControls } from "@/components/pagination-controls";
+import { StaggerItem, StaggerList } from "@/components/motion-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -65,9 +66,10 @@ export default async function DirectorsPage({
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <StaggerList className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {paged.items.map((director) => (
-              <Link key={director.id} href={`/directors/${director.id}`}>
+              <StaggerItem key={director.id}>
+              <Link href={`/directors/${director.id}`}>
                 <Card className="h-full border-white/10 bg-[#121521]/90 transition-all hover:-translate-y-0.5 hover:border-indigo-400/50">
                   <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-2">
@@ -108,8 +110,9 @@ export default async function DirectorsPage({
                   </CardContent>
                 </Card>
               </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
 
           <PaginationControls
             basePath="/directors"

@@ -284,19 +284,19 @@ export function WeeklyImportModal() {
       </DialogTrigger>
 
       <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-neutral-200 px-4 py-3.5 sm:px-5 sm:py-4">
-          <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Sparkles className="h-4 w-4 text-indigo-600 sm:h-5 sm:w-5" />
+        <DialogHeader className="border-b border-white/10 px-4 py-3.5 sm:px-5 sm:py-4">
+          <DialogTitle className="flex items-center gap-2 text-base text-white sm:text-lg">
+            <Sparkles className="h-4 w-4 text-cyan-400 sm:h-5 sm:w-5" />
             Import Weekly Releases (TMDB)
           </DialogTitle>
-          <DialogDescription className="hidden text-xs sm:block">
+          <DialogDescription className="hidden text-xs text-neutral-400 sm:block">
             Pick which upcoming movies to publish. Cast, director &amp; studio are
             linked automatically.
           </DialogDescription>
         </DialogHeader>
 
         {/* Controls Bar */}
-        <div className="space-y-2 border-b border-neutral-200 bg-neutral-50/80 px-4 py-2.5 sm:space-y-2.5 sm:px-5 sm:py-3">
+        <div className="space-y-2 border-b border-white/10 bg-white/3 px-4 py-2.5 backdrop-blur-xl sm:space-y-2.5 sm:px-5 sm:py-3">
           {/* Range Mode Tabs */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible">
             {(
@@ -322,7 +322,7 @@ export function WeeklyImportModal() {
             {dateRange.start &&
               rangeMode !== "custom" &&
               rangeMode !== "trending" && (
-                <span className="ml-1 hidden items-center gap-1 text-xs text-neutral-500 sm:inline-flex">
+                <span className="ml-1 hidden items-center gap-1 text-xs text-neutral-400 sm:inline-flex">
                   <Calendar className="h-3.5 w-3.5" />
                   {dateRange.start} to {dateRange.end}
                 </span>
@@ -333,25 +333,25 @@ export function WeeklyImportModal() {
           {rangeMode === "custom" && (
             <div className="grid grid-cols-2 gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                <span className="shrink-0 text-[11px] font-medium text-neutral-400">
                   From
                 </span>
                 <Input
                   type="date"
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
-                  className="h-8 min-w-0 flex-1 bg-white px-2 text-xs"
+                  className="h-8 min-w-0 flex-1 border-white/15 bg-white/5 px-2 text-xs text-white"
                 />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="shrink-0 text-[11px] font-medium text-neutral-500">
+                <span className="shrink-0 text-[11px] font-medium text-neutral-400">
                   To
                 </span>
                 <Input
                   type="date"
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
-                  className="h-8 min-w-0 flex-1 bg-white px-2 text-xs"
+                  className="h-8 min-w-0 flex-1 border-white/15 bg-white/5 px-2 text-xs text-white"
                 />
               </div>
             </div>
@@ -369,8 +369,8 @@ export function WeeklyImportModal() {
                     onClick={() => toggleLang(lang.code)}
                     className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                       active
-                        ? "border-indigo-300 bg-indigo-100 text-indigo-800"
-                        : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-100"
+                        ? "border-cyan-400/50 bg-indigo-500/25 text-cyan-200"
+                        : "border-white/15 bg-white/5 text-neutral-400 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     {lang.label}
@@ -386,7 +386,7 @@ export function WeeklyImportModal() {
               onClick={() =>
                 loadCandidates(rangeMode, selectedLangs, customFrom, customTo)
               }
-              className="h-7 shrink-0 rounded-full bg-indigo-600 px-3 text-xs text-white hover:bg-indigo-500"
+              className="h-7 shrink-0 rounded-full bg-linear-to-r from-indigo-500 to-cyan-500 px-3 text-xs text-white hover:from-indigo-400 hover:to-cyan-400"
             >
               <RefreshCw
                 className={`mr-1 h-3 w-3 ${loading ? "animate-spin" : ""}`}
@@ -397,17 +397,17 @@ export function WeeklyImportModal() {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-4 py-3.5 sm:px-5 sm:py-4">
           {!configured && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <div className="rounded-xl border border-amber-400/30 bg-amber-500/15 p-4 text-sm text-amber-200">
               <p className="font-semibold">TMDB API Key Required</p>
-              <p className="mt-1 text-xs leading-relaxed text-amber-800">
+              <p className="mt-1 text-xs leading-relaxed text-amber-200/80">
                 Add your free TMDB API key to{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">
+                <code className="rounded bg-amber-500/20 px-1 py-0.5">
                   .env.local
                 </code>{" "}
                 as{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5">
+                <code className="rounded bg-amber-500/20 px-1 py-0.5">
                   TMDB_API_KEY=your_key_here
                 </code>{" "}
                 and restart the dev server to fetch weekly releases.
@@ -416,26 +416,26 @@ export function WeeklyImportModal() {
           )}
 
           {error && configured && (
-            <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="mb-3 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-12 text-sm text-neutral-500">
-              <Loader2 className="mb-2 h-6 w-6 animate-spin text-indigo-600" />
+            <div className="flex flex-col items-center justify-center py-12 text-sm text-neutral-400">
+              <Loader2 className="mb-2 h-6 w-6 animate-spin text-indigo-400" />
               Fetching releases &amp; credits from TMDB...
             </div>
           ) : candidates.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-neutral-500">
-              <Film className="mb-2 h-7 w-7 text-neutral-400" />
+            <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-neutral-400">
+              <Film className="mb-2 h-7 w-7 text-neutral-500" />
               No theatrical releases found for this week and language filter.
             </div>
           ) : (
@@ -443,12 +443,12 @@ export function WeeklyImportModal() {
               {candidates.map((movie) => (
                 <div
                   key={movie.tmdbId}
-                  className={`flex flex-col gap-3 rounded-xl border p-3 transition-colors sm:flex-row sm:items-center ${
+                  className={`flex flex-col gap-3 rounded-2xl border p-3 backdrop-blur-xl transition-colors sm:flex-row sm:items-center ${
                     movie.alreadyExists
-                      ? "border-neutral-200 bg-neutral-50 opacity-70"
+                      ? "border-white/10 bg-white/3 opacity-60"
                       : movie.selected
-                        ? "border-indigo-300 bg-indigo-50/40"
-                        : "border-neutral-200 bg-white"
+                        ? "border-indigo-400/45 bg-indigo-500/12"
+                        : "border-white/12 bg-white/4"
                   }`}
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -457,7 +457,7 @@ export function WeeklyImportModal() {
                       checked={movie.selected && !movie.alreadyExists}
                       disabled={movie.alreadyExists}
                       onChange={() => toggleMovie(movie.tmdbId)}
-                      className="mt-1 h-4 w-4 shrink-0 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
+                      className="mt-1 h-4 w-4 shrink-0 rounded border-white/25 bg-white/5 accent-indigo-500 focus:ring-indigo-500"
                     />
 
                     {movie.posterUrl ? (
@@ -465,30 +465,33 @@ export function WeeklyImportModal() {
                       <img
                         src={movie.posterUrl}
                         alt={movie.title}
-                        className="h-16 w-11 shrink-0 rounded-md object-cover shadow-xs"
+                        className="h-16 w-11 shrink-0 rounded-lg border border-white/15 object-cover shadow-md"
                       />
                     ) : (
-                      <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded-md bg-neutral-200 text-neutral-400">
+                      <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-neutral-500">
                         <Film className="h-5 w-5" />
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-neutral-900">
+                        <span className="font-semibold text-white">
                           {movie.title}
                         </span>
-                        <Badge variant="secondary" className="text-[11px]">
+                        <Badge
+                          variant="secondary"
+                          className="border border-white/10 bg-white/10 text-[11px] text-neutral-200"
+                        >
                           {movie.releaseDate}
                         </Badge>
                         {movie.alreadyExists && (
-                          <Badge className="bg-emerald-100 text-[11px] text-emerald-800 hover:bg-emerald-100">
+                          <Badge className="border border-emerald-400/30 bg-emerald-500/20 text-[11px] text-emerald-300 hover:bg-emerald-500/20">
                             Already in tracker
                           </Badge>
                         )}
                       </div>
 
-                      <p className="mt-1 truncate text-xs text-neutral-500">
+                      <p className="mt-1 truncate text-xs text-neutral-400">
                         {[
                           movie.director ? `Dir: ${movie.director}` : null,
                           movie.actor ? `Actor: ${movie.actor}` : null,
@@ -551,13 +554,13 @@ export function WeeklyImportModal() {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50 px-5 py-3">
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0b0d14]/90 px-4 py-3 backdrop-blur-xl sm:px-5">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-300">
             <input
               type="checkbox"
               checked={notifyFamily}
               onChange={(e) => setNotifyFamily(e.target.checked)}
-              className="h-4 w-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-white/25 bg-white/5 accent-indigo-500 focus:ring-indigo-500"
             />
             Notify family (Push + In-App alert)
           </label>
@@ -568,6 +571,7 @@ export function WeeklyImportModal() {
               variant="ghost"
               size="sm"
               onClick={() => setOpen(false)}
+              className="text-neutral-300 hover:bg-white/10 hover:text-white"
             >
               Close
             </Button>

@@ -6,6 +6,7 @@ import { formatMonthLabel, type MovieReleaseStatus } from "@/lib/dates";
 import { formatCrore, moviesToCsvRows } from "@/lib/format";
 import { parsePageParam, parseStringParam } from "@/lib/pagination";
 import { ExportCsvButton } from "@/components/export-csv-button";
+import { StaggerItem, StaggerList } from "@/components/motion-primitives";
 import { MovieCard } from "@/components/movie-card";
 import { MoviesFilterBar } from "@/components/movies-filter-bar";
 import { PaginationControls } from "@/components/pagination-controls";
@@ -122,11 +123,13 @@ export default async function MoviesPage({
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <StaggerList className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {result.items.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} loggedIn={loggedIn} />
+              <StaggerItem key={movie.id}>
+                <MovieCard movie={movie} loggedIn={loggedIn} />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
           <PaginationControls
             basePath="/movies"
             page={result.page}

@@ -25,6 +25,7 @@ import {
   HomeSpotlightCarousel,
   type SpotlightMovieItem,
 } from "@/components/home-spotlight-carousel";
+import { FadeInSection } from "@/components/motion-primitives";
 import { PosterRailCard } from "@/components/poster-rail-card";
 import { SyncMoviesButton } from "@/components/sync-movies-button";
 import { WeeklyImportModal } from "@/components/weekly-import-modal";
@@ -243,6 +244,7 @@ export default async function HomePage({
       </div>
 
       {/* Poster-Pure Rail 1: In Theaters Now */}
+      <FadeInSection>
       <section id="now-showing" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
@@ -280,8 +282,10 @@ export default async function HomePage({
           </div>
         )}
       </section>
+      </FadeInSection>
 
       {/* Poster-Pure Rail 2: Coming Soon */}
+      <FadeInSection delay={0.04}>
       <section id="upcoming" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
@@ -319,11 +323,15 @@ export default async function HomePage({
           </div>
         )}
       </section>
+      </FadeInSection>
 
       {/* OTT Platform Tiles Hub */}
-      <HomeOttHub movies={ottTiles} />
+      <FadeInSection delay={0.04}>
+        <HomeOttHub movies={ottTiles} />
+      </FadeInSection>
 
       {/* Clean Home Top 3 Box Office (Only Movies With Logged Revenue) */}
+      <FadeInSection delay={0.04}>
       <section className="space-y-3.5">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
@@ -416,6 +424,7 @@ export default async function HomePage({
           </div>
         )}
       </section>
+      </FadeInSection>
     </div>
   );
 }

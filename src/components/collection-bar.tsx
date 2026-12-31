@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import { formatCrore } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 
@@ -73,8 +76,12 @@ export function CollectionBar({
               aria-valuemin={0}
               aria-valuemax={100}
             >
-              <div
-                className={`h-full rounded-full bg-linear-to-r ${barGradient}`}
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className={`h-full origin-left rounded-full bg-linear-to-r ${barGradient}`}
                 style={{ width: `${barWidth}%` }}
               />
             </div>
@@ -118,8 +125,12 @@ export function CollectionBar({
             aria-valuemax={100}
             aria-label={`Box office progress: ${percent}% of target`}
           >
-            <div
-              className={`h-full rounded-full bg-linear-to-r transition-all duration-300 ${barGradient}`}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className={`h-full origin-left rounded-full bg-linear-to-r ${barGradient}`}
               style={{ width: `${barWidth}%` }}
             />
           </div>

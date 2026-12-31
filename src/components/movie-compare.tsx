@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { formatCrore, formatDate, getVerdictBadge } from "@/lib/format";
 import type { MovieVerdict } from "@/lib/db/models/movie.model";
 import { Badge } from "@/components/ui/badge";
@@ -293,12 +294,20 @@ export function MovieCompare({ movies }: { movies: ComparableMovie[] }) {
                           </span>
                         </div>
                         <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
-                          <div
-                            className="bg-indigo-500 transition-all"
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            whileInView={{ scaleX: 1 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                            className="origin-left bg-indigo-500"
                             style={{ width: `${aPct}%` }}
                           />
-                          <div
-                            className="bg-emerald-500 transition-all"
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            whileInView={{ scaleX: 1 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                            className="origin-right bg-emerald-500"
                             style={{ width: `${100 - aPct}%` }}
                           />
                         </div>

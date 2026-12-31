@@ -16,6 +16,7 @@ import {
 import { paginateArray, parsePageParam, parseStringParam } from "@/lib/pagination";
 import { ExportCsvButton } from "@/components/export-csv-button";
 import { LeaderboardFilters } from "@/components/leaderboard-filters";
+import { FadeInSection, LivePulseDot } from "@/components/motion-primitives";
 import { PaginationControls } from "@/components/pagination-controls";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -179,6 +180,7 @@ export default async function LeaderboardPage({
       ) : (
         <>
           {/* Sports / Esports 3-Column Podium Stage: #2 left, #1 center elevated, #3 right */}
+          <FadeInSection>
           <div className="grid grid-cols-3 items-end gap-2 pt-2 sm:gap-4">
             {[podium[1], podium[0], podium[2]]
               .filter((e): e is (typeof podium)[number] => Boolean(e))
@@ -199,6 +201,12 @@ export default async function LeaderboardPage({
                     className={`group flex flex-col items-center rounded-2xl border p-2.5 text-center backdrop-blur-xl transition-transform hover:-translate-y-1 sm:p-4 ${borderStyle}`}
                   >
                     <div className="mb-1.5 flex items-center gap-1 text-xs font-extrabold text-white sm:text-sm">
+                      {isFirst && (
+                        <LivePulseDot
+                          colorClass="bg-amber-400"
+                          ringClass="bg-amber-400/60"
+                        />
+                      )}
                       <PodiumIcon rank={rank} />
                       <span>#{rank}</span>
                     </div>
@@ -230,8 +238,10 @@ export default async function LeaderboardPage({
                 );
               })}
           </div>
+          </FadeInSection>
 
           {/* Full Competitive Rankings */}
+          <FadeInSection delay={0.08}>
           <Card className="border-white/10 bg-[#121521]/90">
             <CardContent className="divide-y divide-white/10 p-0">
               {paged.items.map((entry, idx) => {
@@ -311,6 +321,7 @@ export default async function LeaderboardPage({
               })}
             </CardContent>
           </Card>
+          </FadeInSection>
 
           <div className="px-1">
             <PaginationControls

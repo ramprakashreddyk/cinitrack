@@ -10,6 +10,7 @@ import {
 } from "@/lib/dates";
 import { parseStringParam } from "@/lib/pagination";
 import { MonthFilterSelect } from "@/components/month-filter-select";
+import { FadeInSection } from "@/components/motion-primitives";
 import { TrailerModal } from "@/components/trailer-modal";
 import { Badge } from "@/components/ui/badge";
 
@@ -116,8 +117,8 @@ export default async function CalendarPage({
               .toUpperCase();
 
             return (
+              <FadeInSection key={dateKey}>
               <section
-                key={dateKey}
                 className={`relative flex overflow-hidden rounded-2xl border backdrop-blur-xl ${
                   isClash
                     ? "border-rose-400/35 bg-rose-950/15"
@@ -210,6 +211,7 @@ export default async function CalendarPage({
                   </div>
                 </div>
               </section>
+              </FadeInSection>
             );
           })}
         </div>
